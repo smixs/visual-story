@@ -1,0 +1,12 @@
+{
+  "name": "visual-story",
+  "owner": { "name": "Serge Shima", "url": "https://github.com/smixs" },
+  "description": "visual-story: scene films, interactive maps and pitch decks built by your agent",
+  "plugins": [
+    {
+      "name": "visual-story",
+      "source": "./",
+      "description": "Scene films, interactive system maps and pitch decks with motion, checked frame by frame"
+    }
+  ]
+}

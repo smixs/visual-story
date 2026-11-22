@@ -1,0 +1,7 @@
+{
+  "name": "visual-story",
+  "version": "1.0.0",
+  "description": "Visual storytelling for agents: scene films with a camera, interactive system maps, pitch decks with transitions and a PDF, phone layouts, frame-exact MP4 export",
+  "author": { "name": "Serge Shima", "url": "https://github.com/smixs" },
+  "skills": ["./"]
+}
