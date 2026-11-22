@@ -6,7 +6,6 @@
 
 ![A scene film built with the skill: days fold into weeks, weeks into months, months into a year](assets/scene-film.gif)
 
-[![skills.sh](https://skills.sh/b/smixs/visual-story)](https://skills.sh/smixs/visual-story)
 [![Claude Skill](https://img.shields.io/badge/Claude-Skill-blueviolet?style=flat-square)](https://docs.claude.com/en/docs/agents/agent-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
