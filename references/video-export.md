@@ -45,9 +45,9 @@ ffmpeg -y -loglevel error -framerate 30 -i $OUT/f%05d.png \
 ## From a click-through film to a video
 
 - Recording time is the film's total time from 0 to `T_END`: scenes back to back, with the camera flights between them.
-- "Stop at scene end" is off, speed is 1×. The 0.5× default is only for a viewer in the browser.
+- Speed is 1×. The 0.5× default is only for a viewer in the browser.
 - The viewer camera is off: only the film camera.
-- If the video needs pauses between scenes, add them to the timeline (the scene's `dur`), not as stops.
+- If the video needs pauses between scenes, add them to the timeline (the scene's `dur`).
 
 ## Frames first
 

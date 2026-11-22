@@ -8,7 +8,7 @@ Ask in one batch, recommended option first:
 
 | Question | Why ask |
 |---|---|
-| How is it shown: presenter clicks scenes / autoplay / video only | decides stop-at-scene-end, the control bar and caption length |
+| How is it shown: presenter clicks scenes / autoplay / video only | decides the control bar and caption length |
 | Theme: light like the product's website, or dark | the palette comes from the product's site, not from your head |
 | Data: fictional example or real | a public film uses only fictional people, sums and dates |
 | Code: "image large, code small" or the other way round | code in frame reads only as a small line under the image |
@@ -108,9 +108,9 @@ One function `stateOf(events, t)` computes a node's state at time `t`. Color mea
 ## 8. Controls and keys
 
 Space — play/pause · ← → — ±1 s (Shift ±5) · PageUp/PageDown, N/P — scenes · 1–9 — scene · M — full scheme · 0 — film camera · F — fullscreen · H — hide panels · C — captions · ? — help.
-"Stop at scene end" is on by default: the presenter finishes the sentence and presses "next". Speeds 0.25× / 0.5× / 1× / 1.5×; for autoplay the default is 0.5×.
+The film always plays on its own and loops: no stop at scene end and no "Stop" button. A presenter only needs pause: Space or the play button. Speeds 0.25× / 0.5× / 1× / 1.5×; for autoplay the default is 0.5×.
 
-Store viewer settings (theme, language, frame format, "cinema"/"overview" camera, captions, loop, hidden panels) in `localStorage` under a versioned key: when defaults change, bump the key version, otherwise a returning viewer keeps the old ones. Duplicate the keys for non-Latin layouts. Loop the film from a point that matches the final frame, not from zero. With `prefers-reduced-motion`, open the film paused on the final frame.
+Store viewer settings (theme, language, frame format, "cinema"/"overview" camera, captions, hidden panels) in `localStorage` under a versioned key: when defaults change, bump the key version, otherwise a returning viewer keeps the old ones. Duplicate the keys for non-Latin layouts. At the end the camera flies back to scene 1 (the same `jump` the scene buttons use) and the film plays from zero; if the final frame matches a frame inside the film, loop from there. With `prefers-reduced-motion`, open the film paused on the final frame.
 
 ## 9. Fonts and cache
 

@@ -20,7 +20,7 @@ Duplicate the same predicate in CSS: `@media (max-width:760px) and (orientation:
 - **Veil.** Everything outside the window is covered by a `.win` element with `box-shadow: 0 0 0 1px <line color>, 0 0 0 100vmax <canvas color>` and an 18 px radius. The veil fades out when the viewer drags the canvas or the map is open, and stays during the flight between scenes.
 - **Scene title** is permanent and light (no dark card): the number in a green chip, the title at 19 px, "what this part is about" at 13.5 px. Anchor its bottom to the top of the window: `bottom: calc(100% − var(--ft) + 16px)`, so a two-line title grows upward, not onto the frame.
 - **Caption** right under the window: `top: calc(var(--fb) + 14px)`, 16 px, full width with 12 px margins.
-- **Controls** at the bottom: logo on the left, "back — play (58 px circle) — forward" in the center, "scene list" on the right. Remove speed, zoom, "stop", fullscreen and time: on a phone they are noise.
+- **Controls** at the bottom: logo on the left, "back — play (58 px circle) — forward" in the center, "scene list" on the right. Remove speed, zoom, fullscreen and time: on a phone they are noise.
 
 ## Phone landscape
 
