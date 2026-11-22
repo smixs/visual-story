@@ -1,13 +1,30 @@
-<div align="right"><a href="README.md">En</a> | <strong>Ru</strong></div>
+<p align="center">
+  <img src="assets/hero.webp" width="100%" alt="visual-story: объяснить сложную систему движением">
+</p>
 
-# visual-story
+<p align="center">
+  <a href="https://memory.iva-agent.com"><img alt="Живой пример" src="https://img.shields.io/badge/live_demo-memory.iva--agent.com-a4dc55?style=for-the-badge&labelColor=0e1611"></a>
+  <a href="https://docs.claude.com/en/docs/agents/agent-skills"><img alt="Скилл Claude Code" src="https://img.shields.io/badge/Claude_Code-skill-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=0e1611"></a>
+  <a href="#установка"><img alt="Работает в Codex" src="https://img.shields.io/badge/Codex-ready-f2f5ee?style=for-the-badge&labelColor=0e1611"></a>
+  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-368ad2?style=for-the-badge&labelColor=0e1611"></a>
+  <a href="https://github.com/smixs/visual-story/stargazers"><img alt="Звёзды GitHub" src="https://img.shields.io/github/stars/smixs/visual-story?style=for-the-badge&logo=github&color=a4dc55&labelColor=0e1611"></a>
+</p>
 
-**Объяснить сложную систему движением.** Скилл учит агента собирать фильмы по сценам, интерактивные схемы и питч-деки, проверять каждый кадр и выкладывать их по ссылке.
+<p align="center">
+  <b>Фильмы по сценам · интерактивные схемы · питч-деки</b><br>
+  Скилл учит агента собирать их, проверять каждый кадр и выкладывать по ссылке.
+</p>
 
-![Фильм, собранный по скиллу: дни сворачиваются в недели, недели в месяцы, месяцы в год](assets/scene-film.gif)
+<p align="center">
+  <a href="#что-получается">Примеры</a> ·
+  <a href="#установка">Установка</a> ·
+  <a href="#что-внутри">Ранбуки</a> ·
+  <a href="README.md">English</a>
+</p>
 
-[![Claude Skill](https://img.shields.io/badge/Claude-Skill-blueviolet?style=flat-square)](https://docs.claude.com/en/docs/agents/agent-skills)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+<p align="center">
+  <a href="https://memory.iva-agent.com"><img src="assets/scene-film.webp" width="100%" alt="Фильм, собранный по скиллу: дни сворачиваются в недели, недели в месяцы, месяцы в год"></a>
+</p>
 
 Работает в Claude Code, Codex и любом агенте, который читает `SKILL.md`. Всё внутри взято из настоящих работ: что спросить до первой строки кода, как устроить фильм, чтобы его можно было перематывать, какую кривую брать для какого движения, как записать его в MP4, и все грабли, на которые мы наступили.
 
@@ -16,48 +33,49 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-
-**Фильм по сценам**<br>
-Один большой холст, камера летает между сценами, одна подпись на каждый шаг, «вся схема» с QR-кодом.
-[Смотреть →](https://memory.iva-agent.com)
-
-<img src="assets/full-scheme.webp" alt="Вся схема: двенадцать сцен рядами и QR-код">
-
+<a href="https://memory.iva-agent.com"><img src="assets/full-scheme.webp" width="100%" alt="Вся схема: двенадцать сцен рядами и QR-код"></a>
+<h3>Фильм по сценам</h3>
+Один большой холст, камера летает между сценами, одна подпись на каждый шаг, «вся схема» с QR-кодом. <a href="https://memory.iva-agent.com">Смотреть →</a>
 </td>
 <td width="50%" valign="top">
-
-**Фильм по процессу**<br>
+<img src="assets/process-film.webp" width="100%" alt="Фильм по процессу: черновик проходит проверки, критика и порог оценки">
+<h3>Фильм по процессу</h3>
 Дорожки, шлюзы и токены идут по настоящему конвейеру. Записан в MP4 кадр за кадром. Работа для клиента, имена убраны.
-
-<img src="assets/process-film.gif" alt="Фильм по процессу: черновик проходит проверки, критика и порог оценки">
-
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-
-**Питч-дека**<br>
-Слайды собираются сами, переходы шторкой, сверху и кругом, рядом статичный PDF.
-[Открыть деку →](https://df.majento.ai/pitch/)
-
-<img src="assets/pitch-deck.gif" alt="Питч-дека: анимированные слайды и переходы шторкой">
-
+<a href="https://df.majento.ai/pitch/"><img src="assets/pitch-deck.webp" width="100%" alt="Питч-дека: анимированные слайды и переходы шторкой"></a>
+<h3>Питч-дека</h3>
+Слайды собираются сами, переходы шторкой, сверху и кругом, рядом статичный PDF. <a href="https://df.majento.ai/pitch/">Открыть деку →</a>
 </td>
 <td width="50%" valign="top">
-
-**Интерактивная схема**<br>
-Издалека видна вся картина, вблизи проступают детали, по клику открывается окно, разделы 1–9 ведут экскурсией.
-[Открыть схему →](https://df.majento.ai/)
-
-<img src="assets/system-map.webp" alt="Интерактивная схема фабрики агентов">
-
+<a href="https://df.majento.ai/"><img src="assets/system-map.webp" width="100%" alt="Интерактивная схема фабрики агентов"></a>
+<h3>Интерактивная схема</h3>
+Издалека видна вся картина, вблизи проступают детали, по клику открывается окно, разделы 1–9 ведут экскурсией. <a href="https://df.majento.ai/">Открыть схему →</a>
 </td>
 </tr>
 </table>
 
 **И на телефоне.** Три раскладки вместо одной, ужатой медиазапросами. Стоя — окно кадра и подпись под ним, лёжа — холст на весь экран и пульт поверх.
 
-![Тот же фильм на телефоне стоя и лёжа](assets/phones.webp)
+<p align="center">
+  <img src="assets/phones.webp" width="100%" alt="Тот же фильм на телефоне стоя и лёжа">
+</p>
+
+## Как агент работает по скиллу
+
+<p align="center">
+  <img src="assets/steps.webp" width="100%" alt="Вопросы, сценарий, проба, порции, выкладка">
+</p>
+
+1. **Вопросы.** Одной пачкой: как будут показывать, стиль, язык, данные.
+2. **Сценарий.** Сцены или слайды таблицей; агент ждёт вашего «да».
+3. **Проба.** Одна сцена или слайд до конца, показ кадрами.
+4. **Порции.** Остальное по две-три, каждую показывает.
+5. **Выкладка.** Навигация, раскладки для телефона, ссылка, QR, PDF или видео.
+
+Сам скилл на английском. Агент читает его и отвечает на вашем языке.
 
 ## Что внутри
 
@@ -74,16 +92,6 @@
 | [`examples.md`](references/examples.md) | эталоны выше и что брать из каждого |
 
 Каждый ранбук заканчивается таблицей граблей: симптом, причина, правильный шаг.
-
-## Как агент работает по скиллу
-
-1. Задаёт вопросы одной пачкой: как будут показывать, стиль, язык, данные.
-2. Пишет сценарий таблицей и ждёт вашего «да».
-3. Доводит до конца одну сцену или слайд и показывает кадры.
-4. Остальное делает порциями по две-три и показывает каждую.
-5. Собирает навигацию, раскладки для телефона, ссылку, QR, PDF или видео.
-
-Сам скилл на английском. Агент читает его и отвечает на вашем языке.
 
 ## Установка
 
@@ -126,6 +134,6 @@ git clone https://github.com/smixs/visual-story.git ~/.claude/skills/visual-stor
 
 [visual-skills](https://github.com/smixs/visual-skills): ИИ-режиссёр для промптов видео и картинок.
 
-## Лицензия
-
-[MIT](LICENSE) · [Serge Shima](https://github.com/smixs)
+<p align="center">
+  <sub><a href="LICENSE">MIT</a> · автор <a href="https://github.com/smixs">Serge Shima</a></sub>
+</p>
