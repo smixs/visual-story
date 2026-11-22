@@ -64,6 +64,15 @@ Before the full recording, capture 4–6 moments (→ `qa.md`) in the target fra
 
 30 fps, 960 px wide, no sound; step `crf` from 26 to 40 by 2 until the file is ≤ 2 MB. The poster is the final card's frame, 1280 px wide, `-q:v 4`.
 
+### Animation for a README or a page without video
+
+GitHub does not play repository videos inside a README, so the loop is an animated WebP, not a GIF: 3–4 MB GIFs sit as empty cells while they load.
+
+- Capture fresh PNG frames (`seek` + `screenshot`) instead of converting an existing GIF: palette dithering adds noise, and a WebP made from a GIF comes out twice as heavy.
+- `ffmpeg -framerate 12 -i f%04d.png -vf "scale=800:-1:flags=lanczos,format=yuv420p" -c:v libwebp_anim -q:v 60 -compression_level 6 -loop 0 loop.webp`: 800 px for a half-width cell, 960 for the main loop; `yuv420p` drops the empty alpha channel.
+- Budget: main loop ≤ 600 KB, a cell loop ≤ 1 MB, the whole page ≤ 3 MB. A camera flight changes every pixel of the frame, so cut such loops to 8–10 s.
+- README header: a generated banner 1800 px wide with rounded corners in alpha, WebP ≤ 60 KB; under it one row of shields.io `for-the-badge` badges in the project colors; skip the star counter while it reads "0". The social preview is a 1280×640 JPG ≤ 200 KB, bright, with the name large.
+
 ## Pitfalls
 
 | Symptom | Cause | Right step |
