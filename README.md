@@ -7,7 +7,6 @@
   <a href="https://docs.claude.com/en/docs/agents/agent-skills"><img alt="Claude Code skill" src="https://img.shields.io/badge/Claude_Code-skill-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=0e1611"></a>
   <a href="#install"><img alt="Codex ready" src="https://img.shields.io/badge/Codex-ready-f2f5ee?style=for-the-badge&labelColor=0e1611"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-368ad2?style=for-the-badge&labelColor=0e1611"></a>
-  <a href="https://github.com/smixs/visual-story/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/smixs/visual-story?style=for-the-badge&logo=github&color=a4dc55&labelColor=0e1611"></a>
 </p>
 
 <p align="center">
