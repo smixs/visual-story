@@ -1,12 +1,14 @@
 {
   "name": "visual-story",
+  "license": "CC-BY-4.0",
   "owner": { "name": "Serge Shima", "url": "https://github.com/smixs" },
-  "description": "visual-story: scene films, interactive maps and pitch decks built by your agent",
+  "description": "Visual Story: motion explainer films, interactive system maps, pitch decks, keynote decks, and scroll stories built by your agent",
   "plugins": [
     {
       "name": "visual-story",
-      "source": "./",
-      "description": "Scene films, interactive system maps and pitch decks with motion, checked frame by frame"
+      "source": "./visual-story",
+      "license": "CC-BY-4.0",
+      "description": "Dramaturgy-first visual stories across 5 formats with hybrid raster+vector motion, deterministic linters, and frame-by-frame QA"
     }
   ]
 }

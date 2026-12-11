@@ -1,0 +1,36 @@
+Visual Story — AI Agent Skill
+Copyright (c) 2025-2026 Serge Shima
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Any use, copy, or derivative of this skill must credit the author:
+
+  Serge Shima — https://t.me/aimastersme · https://sergeshima.com · https://aimasters.me
+  Source: https://github.com/smixs/visual-story
+
+Full license text: LICENSE file or https://creativecommons.org/licenses/by/4.0/
+
+Third-Party Adaptation Credits
+------------------------------
+Several craft methods and structural disciplines were adapted — rewritten, not
+copied — from permissive open-source works:
+
+- samber/developer-relations-skills (MIT): Bow & Arrow core thesis, Sinatra Test,
+  5-Second Moment, and 4-attribute metric discipline.
+- sammcj/agentic-coding (Apache-2.0) & nicobailon/visual-explainer (MIT):
+  Horizontal Logic of claim-headlines, verb+number edge labels, and muted-context
+  plus single-accent visual hierarchy.
+- ghaida/intent (CC0-1.0): Sparkline vs. Kishotenketsu non-conflict arc selection
+  and anti-fake-drama refusals.
+- nateherkai/scroll-craft (MIT): Feeling Curve with one engineered peak, 6-axis
+  Fingerprint Gate, bespoke signature move, and scrollytelling pacing.
+- iart-ai/explainer-video-skills, iart-ai/motion-design-skills, and
+  iart-ai/data-animation-skills (MIT): 80%x65% hero bounding box, code font-size
+  formula, one persistent stage object rule, 2.2 words/sec speech timing and
+  20/15/45/20% runtime shares, 6-row Motion Language Spec with >=0.3s rest hold,
+  and static-frame-first 5-tier reveal cascade.
+- jimliu/baoyu-skills (MIT): 8 clean frame composition archetypes.
+- glebis/humane-agentic-design (MIT): static-frame survivability and dense-GOP
+  scrubbable video encoding.
+- ibelick/skills (MIT, Copyright (c) 2026 Julien Thibeaut): measured palette
+  area-share extraction, medium-honest mark selection, contrastive single-line
+  rules, relational layout shares, and zero-leakage reference transfer.

@@ -1,7 +1,8 @@
 {
   "name": "visual-story",
   "version": "1.0.0",
-  "description": "Visual storytelling for agents: scene films with a camera, interactive system maps, pitch decks with transitions and a PDF, phone layouts, frame-exact MP4 export",
+  "license": "CC-BY-4.0",
+  "description": "Visual storytelling for AI agents: motion explainer films, interactive system maps, animated pitch decks, live keynote decks, and scrollytelling pages with dramaturgy, hybrid raster+vector motion, deterministic linting, and frame-by-frame QA",
   "author": { "name": "Serge Shima", "url": "https://github.com/smixs" },
-  "skills": ["./"]
+  "skills": ["./visual-story"]
 }

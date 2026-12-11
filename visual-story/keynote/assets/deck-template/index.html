@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keynote Deck Starter · Visual Story</title>
+<meta name="description" content="High-contrast browser keynote starter deck with keyboard navigation, speaker notes, and print mode.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<main id="deck" class="deck" aria-live="polite"></main>
+
+<div class="hud" aria-hidden="true">
+  <div class="hud__progress"><i id="progress"></i></div>
+  <span class="hud__counter" id="counter" hidden>01</span>
+</div>
+
+<aside id="notes" class="notes" hidden>
+  <div class="notes__head">Speaker Notes <kbd>N</kbd></div>
+  <p id="notes-text"></p>
+</aside>
+
+<nav class="help" id="help" hidden>
+  <p><kbd>→</kbd> <kbd>Space</kbd> next · <kbd>←</kbd> prev · <kbd>N</kbd> notes · <kbd>F</kbd> fullscreen · <kbd>P</kbd> print PDF · <kbd>?</kbd> help</p>
+</nav>
+
+<script src="deck.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="hud.js" defer></script>
+</body>
+</html>
