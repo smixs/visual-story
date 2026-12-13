@@ -1,117 +1,121 @@
 <p align="center">
-  <img src="assets/hero.webp" width="100%" alt="visual-story: объяснить сложную систему движением">
+  <img src="assets/hero-ru.webp" width="100%" alt="Visual Story: агент превращает сложную идею в моушн-фильм, презентацию или живую карту">
 </p>
 
 <p align="center">
-  <a href="https://memory.iva-agent.com"><img alt="Живой пример" src="https://img.shields.io/badge/live_demo-memory.iva--agent.com-a4dc55?style=for-the-badge&labelColor=0e1611"></a>
-  <a href="https://docs.claude.com/en/docs/agents/agent-skills"><img alt="Скилл Claude Code" src="https://img.shields.io/badge/Claude_Code-skill-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=0e1611"></a>
-  <a href="#установка"><img alt="Работает в Codex" src="https://img.shields.io/badge/Codex-ready-f2f5ee?style=for-the-badge&labelColor=0e1611"></a>
-  <a href="LICENSE"><img alt="Лицензия CC BY 4.0" src="https://img.shields.io/badge/license-CC_BY_4.0-368ad2?style=for-the-badge&labelColor=0e1611"></a>
+  <a href="#установка"><img alt="Скилл Claude Code" src="https://img.shields.io/badge/Claude_Code-skill-FF1E9A?style=for-the-badge&labelColor=0B0A0F"></a>
+  <a href="#установка"><img alt="Работает в Codex" src="https://img.shields.io/badge/Codex-ready-C6FF33?style=for-the-badge&labelColor=0B0A0F"></a>
+  <a href="https://memory.iva-agent.com"><img alt="Живой пример" src="https://img.shields.io/badge/live_demo-memory.iva--agent.com-7D39EB?style=for-the-badge&labelColor=0B0A0F"></a>
+  <a href="LICENSE"><img alt="Лицензия CC BY 4.0" src="https://img.shields.io/badge/license-CC_BY_4.0-00E5FF?style=for-the-badge&labelColor=0B0A0F"></a>
 </p>
+
+<h3 align="center">Агент превращает сложную идею в моушн-фильм, презентацию или живую карту.<br>Проверяет каждый кадр. Отдаёт ссылкой.</h3>
 
 <p align="center">
-  <b>Моушен-фильмы · интерактивные схемы · питч-деки · доклады на проекторе · скролл-истории</b><br>
-  Скилл визуального сторителлинга, который учит агента драматургии, гибридной растрово-векторной анимации, детерминированному линтингу и покадровой проверке.
+  <a href="#галерея"><b>Галерея</b></a> ·
+  <a href="#три-скилла-один-конвейер"><b>Три скилла</b></a> ·
+  <a href="#как-агент-работает"><b>Как работает</b></a> ·
+  <a href="#установка"><b>Установка</b></a> ·
+  <a href="#что-внутри"><b>Ранбуки</b></a> ·
+  <a href="README.md"><b>English</b></a>
 </p>
 
-<p align="center">
-  <a href="#что-получается">Форматы</a> ·
-  <a href="#ключевые-возможности">Возможности</a> ·
-  <a href="#установка">Установка</a> ·
-  <a href="#что-внутри">Ранбуки</a> ·
-  <a href="README.md">English</a>
-</p>
+## Галерея
 
-<p align="center">
-  <a href="https://memory.iva-agent.com"><img src="assets/scene-film.webp" width="100%" alt="Фильм, собранный по скиллу: дни сворачиваются в недели, недели в месяцы, месяцы в год"></a>
-</p>
-
-Работает в Claude Code, Codex и любом агенте, который читает `SKILL.md`. Внутри — опыт реальных производств: драматургия до вёрстки, чистая функция времени для перемотки и экспорта, сочетание растровых вырезок и параллакс-слоёв с чётким SVG/GSAP, защита iPhone Safari 3× от вылетов по памяти GPU, автоматический линтер текстов и альфа-канала.
-
-## Ключевые возможности
-
-- **Пять форматов:** `motion-film`, `scheme`, `deck`, `keynote` (движок живого доклада на проекторе + стартовый шаблон) и `scroll-story` (скроллителлинг с 4+ чередующимися паттернами).
-- **Драматургия и анти-клон гейт (`dramaturgy.md`):** тезис «Лук и стрела», тест Синатры, выбор арки Sparkline или Kishotenketsu без выдуманной драмы, горизонтальная логика заголовков-утверждений, 4 атрибута метрик, кривая эмоций с одним пиком и 6-осевой Fingerprint Gate против шаблонных тёмно-фиолетовых AI-страниц.
-- **Гибридный пайплайн Растр + Вектор + Процедурный моушен + Растровые петли (`hybrid-media.md`):** 3-уровневый резолвер генерации, 5-слотовый промпт с фиксацией hex-палитры под CSS, RGBA-актёры поверх SVG/GSAP, многослойный параллакс (3–6 слоёв), анимированные WebP/GIF/спрайт-узлы с заморозкой первого кадра для печати и полнослайдовые инфографики.
-- **Рулетка стилей и конвейер через картинку (`style-synthesis.md` + `scripts/style-roulette.py`):** криптографический синтез современного стиля на 3 осях (`Современный крафт/3D × Грамматика дизайн-студий 2026 × Энергия цвета`, исторический архив под `--vintage`) плюс режим `--deep` на 5 визуальных осях без шрифта, измеримый съём стиля с 1–3 картинок-референсов и конвейер `Концепт-картинка стиля -> Картинка-макет носителя -> Живая HTML/SVG/GSAP-вёрстка`.
-- **Детерминированные скрипты (`visual-story/scripts/`):**
-  - `style-roulette.py` — криптографический генератор визуальных миров (3 оси по умолчанию, `--deep` на 5 осей с проверкой контраста WCAG, `--flat`, `--from-file`) против шаблонного AI-пластика.
-  - `story-lint.py` — быстрый линтер на stdlib: ловит оговорки и хеджирование (RU/EN), точки в заголовках, мусорные подписи под QR, запрещённый шрифт `Unbounded`, `transition: all`, цветные полоски `border-left`, числа без существительных и перегрузку словами по режимам.
-  - `pack-assets.py` — проверка настоящего альфа-канала (ловит фейковую шахматку и сплошной фон), контроль бюджета декодированных мегапикселей для мобильного Safari 3× и упаковка в WebP.
-
-## Что получается
+Настоящие результаты, не макеты. Каждый собрал агент по этому скиллу.
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<a href="https://memory.iva-agent.com"><img src="assets/full-scheme.webp" width="100%" alt="Вся схема: двенадцать сцен рядами и QR-код"></a>
-<h3>Моушен-фильм</h3>
-Один большой холст, камера летает между сценами, одна подпись на каждый шаг, «вся схема» с QR-кодом. <a href="https://memory.iva-agent.com">Смотреть →</a>
-</td>
-<td width="50%" valign="top">
-<img src="assets/process-film.webp" width="100%" alt="Фильм по процессу: черновик проходит проверки, критика и порог оценки">
-<h3>Фильм по процессу</h3>
-Дорожки, шлюзы и токены идут по настоящему конвейеру. Записан в MP4 кадр за кадром. Имена клиентов убраны.
-</td>
+<td width="50%" valign="top"><a href="https://memory.iva-agent.com"><img src="assets/gallery-01-motion-film.webp" width="100%" alt="Моушн-фильм: один холст, летающая камера, одна подпись на шаг"></a></td>
+<td width="50%" valign="top"><img src="assets/gallery-02-process-film.webp" width="100%" alt="Фильм по процессу: дорожки и токены идут по настоящему конвейеру"></td>
 </tr>
 <tr>
-<td width="50%" valign="top">
-<img src="assets/pitch-deck.webp" width="100%" alt="Питч-дека: анимированные слайды и переходы шторкой">
-<h3>Питч-дека и живой доклад</h3>
-Слайды собираются сами, переходы шторкой/кругом, статичный растровый PDF, а также проекторный движок для больших залов.
-</td>
-<td width="50%" valign="top">
-<img src="assets/system-map.webp" width="100%" alt="Интерактивная схема системы">
-<h3>Интерактивная схема и скролл-история</h3>
-Вся картина издалека, детали при смысловом зуме, всплывающие окна, тур 1–9 — или непрерывная скролл-история.
-</td>
+<td width="50%" valign="top"><img src="assets/gallery-03-pitch-deck.webp" width="100%" alt="Питч-дек: слайды собираются сами, есть выгрузка в PDF"></td>
+<td width="50%" valign="top"><a href="https://visual.majento.ai"><img src="assets/gallery-04-live-keynote.webp" width="100%" alt="Живой доклад: 13 слайдов вебинара на живом HTML"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="assets/gallery-05-system-map.webp" width="100%" alt="Карта системы: вся картина издалека, детали при приближении, туры по разделам"></td>
+<td width="50%" valign="top"><img src="assets/gallery-06-phones.webp" width="100%" alt="Тот же фильм на телефоне стоя и лёжа"></td>
 </tr>
 </table>
 
-**И на телефоне.** Три раскладки вместо одной сжатой медиазапросами плюс защита iPhone Safari 3× от вылета вкладки по GPU-памяти (`display: none` для неактивных слайдов и сенсорный режим `lite`).
-
 <p align="center">
-  <img src="assets/phones.webp" width="100%" alt="Тот же фильм на телефоне стоя и лёжа">
+  <b>Открыть вживую:</b> <a href="https://memory.iva-agent.com">моушн-фильм</a> · <a href="https://visual.majento.ai">доклад</a><br>
+  <sub>Скролл-истории, пятый формат, собираются по <a href="visual-story/references/scroll-story.md"><code>scroll-story.md</code></a>.</sub>
 </p>
 
-## Как агент работает по скиллу
+## Три скилла, один конвейер
 
 <p align="center">
-  <img src="assets/steps.webp" width="100%" alt="Вопросы, сценарий, проба, порции, выкладка">
+  <img src="assets/three-skills-ru.webp" width="100%" alt="Три скилла, один конвейер: creative-director находит идею, visual-skills ставит кадры, visual-story собирает фильм">
 </p>
 
-1. **Префлайт и драматургия.** Проверка окружения, тезис, арка, кривая эмоций и 6-осевой Fingerprint.
-2. **Сценарий.** Таблица сцен/слайдов с заголовками-утверждениями; ждёт подтверждения.
-3. **Ранний пилот.** Один ключевой слайд или сцена до конца — сразу на показ человеку для быстрой итерации.
-4. **Порции.** Остальное по 2–3 сцены с гибридной графикой в единой палитре.
-5. **Линтер, проверка и выкладка.** `story-lint.py`, `pack-assets.py`, съёмка кадров в `agent-browser` (десктоп, телефон, `?print=1`), публикация или экспорт MP4/PDF.
+Каждый скилл работает сам по себе. В связке они ведут бриф до готового фильма.
+
+| Шаг | Скилл | Что делает | Что сказать агенту |
+|---|---|---|---|
+| **01 Идея** | [creative-director](https://github.com/smixs/creative-director-skill) | Находит неожиданный ход: 20 методов, 571 кейс-победитель, честная оценка | *«Найди три идеи для фильма про наш онбординг»* |
+| **02 Кадры** | [visual-skills](https://github.com/smixs/visual-skills) | Пишет промпты для картинок и видео, как арт-директор и режиссёр | *«Напиши промпты картинок для главных кадров идеи №2»* |
+| **03 История** | **visual-story** (вы здесь) | Собирает моушн-фильм, деку или живую карту, проверяет покадрово, отдаёт ссылкой | *«Сделай из этого фильм на 60 секунд и пришли ссылку»* |
+
+Поставить все три:
+
+```bash
+npx skills add smixs/creative-director-skill
+npx skills add smixs/visual-skills
+npx skills add smixs/visual-story
+```
+
+Дальше хватит одного брифа, агент сам передаст работу по цепочке:
+
+> Через **creative-director** найди идею для фильма на 60 секунд о том, как устроена наша память. Самую сильную отдай в **visual-skills** и напиши промпты картинок для опорных кадров. Потом через **visual-story** собери моушн-фильм, проверь каждый кадр и пришли ссылку.
+
+## Как агент работает
+
+<p align="center">
+  <img src="assets/steps-ru.webp" width="100%" alt="Запрос, сценарий, пилот, партии, выпуск">
+</p>
+
+1. **Запрос.** Агент проверяет окружение, фиксирует главный тезис, арку, кривую эмоций и визуальный отпечаток.
+2. **Сценарий.** Таблица сцен, слайдов или шагов скролла с заголовками-утверждениями. Агент ждёт вашего «да».
+3. **Пилот.** Один главный кадр или слайд целиком, сразу на показ. Правка на этом шаге стоит дёшево.
+4. **Партии.** Остальное по две-три сцены, растр и вектор в одной палитре.
+5. **Выпуск.** `story-lint.py`, `pack-assets.py` и съёмка кадров в `agent-browser` на десктопе, телефоне и в `?print=1`. Затем живая ссылка, MP4 или PDF.
 
 Сам скилл написан на английском. Агент читает его и отвечает на вашем языке.
 
+## Чем он отличается
+
+- **Пять форматов, один роутер.** `motion-film`, `scheme`, `deck`, `keynote` (движок доклада на проекторе со стартовым шаблоном) и `scroll-story` (четыре и больше чередующихся пространственных паттерна).
+- **Драматургия до вёрстки** ([`dramaturgy.md`](visual-story/references/dramaturgy.md)). Тезис «Лук и стрела», тест Синатры, арка Sparkline или Kishotenketsu, заголовки-утверждения, один пик на кривой эмоций и 6-осевой Fingerprint Gate, чтобы результат не был похож на очередной тёмный AI-шаблон.
+- **Растр и вектор вместе** ([`hybrid-media.md`](visual-story/references/hybrid-media.md)). Вырезки-персонажи в RGBA поверх SVG и GSAP, параллакс от 3 до 6 слоёв, WebP-петли со статичным кадром для печати и промпт из 5 слотов с вашей hex-палитрой.
+- **Рулетка стилей** ([`style-synthesis.md`](visual-story/references/style-synthesis.md) и [`style-roulette.py`](visual-story/scripts/style-roulette.py)). Криптографический выбор материала, грамматики студии и энергии цвета, чтобы агент ушёл от своего привычного вида. Дальше `картинка стиля → картинка-макет → живой HTML`.
+- **Строгие проверки** ([`visual-story/scripts/`](visual-story/scripts/)). `story-lint.py` ловит оговорки, точки в заголовках, запрещённые шрифты и CSS, голые числа и перегрузку словами. `pack-assets.py` ловит фальшивую прозрачность и тяжёлые для GPU картинки раньше, чем упадёт iPhone Safari.
+
 ## Что внутри
 
-Скилл лежит в [`visual-story/`](visual-story/), а точка входа — тонкий роутер [`visual-story/SKILL.md`](visual-story/SKILL.md):
+Скилл лежит в [`visual-story/`](visual-story/). Точка входа: тонкий роутер [`visual-story/SKILL.md`](visual-story/SKILL.md), он отправляет агента в нужный ранбук:
 
-| Ранбук / Скрипт | О чём |
+| Ранбук / скрипт | О чём |
 |---|---|
 | [`runtime-setup.md`](visual-story/references/runtime-setup.md) | префлайт: Python 3, `agent-browser`, `cwebp`/Pillow, `ffmpeg`, генератор картинок |
-| [`dramaturgy.md`](visual-story/references/dramaturgy.md) | тезис «Лук и стрела», тест Синатры, Sparkline vs Kishotenketsu, горизонтальная логика, кривая эмоций, Fingerprint Gate |
+| [`dramaturgy.md`](visual-story/references/dramaturgy.md) | тезис «Лук и стрела», тест Синатры, Sparkline или Kishotenketsu, горизонтальная логика, кривая эмоций, Fingerprint Gate |
 | [`taste.md`](visual-story/references/taste.md) | ранний пилот, рамка героя 80%×65%, 8 архетипов композиции, 6-строчная спецификация движения, запреты с TWI «Почему» |
-| [`hybrid-media.md`](visual-story/references/hybrid-media.md) | 3-уровневый резолвер растра, 5-слотовый промпт с hex-локом, 4 паттерна гибридной композиции |
-| [`style-synthesis.md`](visual-story/references/style-synthesis.md) | крипто-рулетка стилей, съём ДНК с 1–3 референсов и конвейер `Картинка стиля -> Картинка-макет -> Код` |
-| [`style-roulette.py`](visual-story/scripts/style-roulette.py) | криптографический генератор визуальных стилей (3 оси и `--deep` 5 осей с WCAG hex-токенами) |
-| [`motion-film.md`](visual-story/references/motion-film.md) | сцены как функция времени, темп 2.2 сл/с, бюджет 20/15/45/20%, единый объект сцены, камера, подписи, вся схема |
-| [`scheme.md`](visual-story/references/scheme.md) | данные интерактивной схемы, камера, смысловой зум, окна, проверка читаемости |
+| [`hybrid-media.md`](visual-story/references/hybrid-media.md) | 3-уровневый резолвер растра, промпт из 5 слотов с hex-палитрой, 4 паттерна гибридной композиции |
+| [`style-synthesis.md`](visual-story/references/style-synthesis.md) | рулетка стилей, съём ДНК с одного, двух или трёх референсов и конвейер `Картинка стиля -> Картинка-макет -> Код` |
+| [`style-roulette.py`](visual-story/scripts/style-roulette.py) | криптографический генератор визуальных стилей: 3 оси или `--deep` на 5 осей с WCAG hex-токенами |
+| [`motion-film.md`](visual-story/references/motion-film.md) | сцены как функция времени, темп 2,2 слова в секунду, бюджет 20/15/45/20%, единый объект сцены, камера, подписи, вся схема |
+| [`scheme.md`](visual-story/references/scheme.md) | данные интерактивной схемы, камера, смысловой зум, всплывающие окна, проверка читаемости |
 | [`deck.md`](visual-story/references/deck.md) | таймлайны GSAP, переходы wipe/drop/iris, автоподгонка заголовков, растровый PDF |
-| [`keynote.md`](visual-story/references/keynote.md) | доклад на проекторе + движок [`keynote/`](visual-story/keynote/), скрипты и спеки приёмки |
-| [`scroll-story.md`](visual-story/references/scroll-story.md) | скролл-истории, 4+ пространственных паттерна, выживаемость статичного кадра, dense-GOP видео |
-| [`responsive.md`](visual-story/references/responsive.md) | телефон стоя/лёжа, планшет и защита iPhone Safari 3× от краша GPU |
-| [`video-export.md`](visual-story/references/video-export.md) | покадровый MP4, dense-GOP кодирование для скраббинга, звук, анимированный WebP |
-| [`publish.md`](visual-story/references/publish.md) | Cloudflare Pages, поддомены, кеш-бастинг, читаемые QR-коды |
+| [`keynote.md`](visual-story/references/keynote.md) | доклад на проекторе и движок [`keynote/`](visual-story/keynote/), скрипты и спеки приёмки |
+| [`scroll-story.md`](visual-story/references/scroll-story.md) | скролл-истории, от 4 пространственных паттернов, выживаемость статичного кадра, dense-GOP видео |
+| [`responsive.md`](visual-story/references/responsive.md) | телефон стоя и лёжа, планшет, защита iPhone Safari 3× от краша GPU |
+| [`video-export.md`](visual-story/references/video-export.md) | покадровый MP4, dense-GOP для перемотки, звук, анимированный WebP |
+| [`publish.md`](visual-story/references/publish.md) | Cloudflare Pages, поддомены, сброс кеша, читаемые QR-коды |
 | [`qa.md`](visual-story/references/qa.md) | `story-lint.py`, `pack-assets.py`, покадровая съёмка в `agent-browser`, контактные листы |
 | [`examples.md`](visual-story/references/examples.md) | готовые каркасы и рецепты |
-| [`story-lint.py`](visual-story/scripts/story-lint.py) | детерминированный линтер текстов, типографики, CSS, метрик и лимитов слов |
-| [`pack-assets.py`](visual-story/scripts/pack-assets.py) | проверка прозрачности RGBA и фейковой шахматки, контроль мегапикселей, конвертация в WebP |
+| [`story-lint.py`](visual-story/scripts/story-lint.py) | линтер текстов, типографики, CSS, метрик и лимитов слов |
+| [`pack-assets.py`](visual-story/scripts/pack-assets.py) | проверка прозрачности RGBA и фальшивой шахматки, контроль мегапикселей, упаковка в WebP |
 
 ## Установка
 
@@ -124,7 +128,7 @@ npx skills add smixs/visual-story -g     # глобально, для всех �
 
 ```bash
 /plugin marketplace add smixs/visual-story
-/plugin install visual-story@smixs
+/plugin install visual-story@visual-story
 ```
 
 Или руками:
@@ -133,6 +137,8 @@ npx skills add smixs/visual-story -g     # глобально, для всех �
 git clone https://github.com/smixs/visual-story.git /tmp/visual-story
 cp -R /tmp/visual-story/visual-story ~/.claude/skills/visual-story
 ```
+
+Работает в Claude Code, Codex и любом агенте, который читает `SKILL.md`.
 
 ## Как просить
 
@@ -143,14 +149,10 @@ cp -R /tmp/visual-story/visual-story ~/.claude/skills/visual-story
 Запиши эту анимацию в 1080p MP4 для YouTube и проверь на iPhone Safari.
 ```
 
-## Ещё
-
-[visual-skills](https://github.com/smixs/visual-skills): ИИ-режиссёр для промптов видео и картинок.
-
 ## Лицензия
 
-Распространяется по лицензии [CC BY 4.0](LICENSE) (обязательно указание авторства — см. [NOTICE](NOTICE)).
+[CC BY 4.0](LICENSE). Указание авторства обязательно, подробности в [NOTICE](NOTICE).
 
 <p align="center">
-  <sub><a href="LICENSE">CC BY 4.0</a> · автор <a href="https://github.com/smixs">Serge Shima</a></sub>
+  <sub>Автор <a href="https://github.com/smixs">Serge Shima</a> · <a href="https://github.com/smixs/creative-director-skill">creative-director</a> · <a href="https://github.com/smixs/visual-skills">visual-skills</a> · visual-story</sub>
 </p>
