@@ -26,6 +26,9 @@ Real outputs, not mockups. Every one was built by an agent following this skill.
 
 <table>
 <tr>
+<td colspan="2" valign="top"><a href="https://cgrowth.majento.ai"><img src="assets/gallery-07-world-flight.webp" width="100%" alt="3D world flight: the camera travels through one drawn world and rests where the speaker talks"></a></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://memory.iva-agent.com"><img src="assets/gallery-01-motion-film.webp" width="100%" alt="Motion film: one canvas, a flying camera, one caption per beat"></a></td>
 <td width="50%" valign="top"><img src="assets/gallery-02-process-film.webp" width="100%" alt="Process film: swimlanes and tokens running through a real pipeline"></td>
 </tr>
@@ -40,8 +43,8 @@ Real outputs, not mockups. Every one was built by an agent following this skill.
 </table>
 
 <p align="center">
-  <b>Open them live:</b> <a href="https://memory.iva-agent.com">motion film</a> · <a href="https://visual.majento.ai">keynote deck</a><br>
-  <sub>Scroll stories, the fifth format, follow <a href="visual-story/references/scroll-story.md"><code>scroll-story.md</code></a>.</sub>
+  <b>Open them live:</b> <a href="https://cgrowth.majento.ai">3D world flight</a> · <a href="https://memory.iva-agent.com">motion film</a> · <a href="https://visual.majento.ai">keynote deck</a><br>
+  <sub>Scroll stories, the sixth format, follow <a href="visual-story/references/scroll-story.md"><code>scroll-story.md</code></a>.</sub>
 </p>
 
 ## Three skills, one pipeline
@@ -84,7 +87,7 @@ Then give the agent one brief and let it pass the work along:
 
 ## Why it looks different
 
-- **Five formats, one router.** `motion-film`, `scheme`, `deck`, `keynote` (a projector-ready stage engine with a starter template) and `scroll-story` (four or more alternating spatial patterns).
+- **Six formats, one router.** `world` (one 3D world instead of slides, with a ready engine), `motion-film`, `scheme`, `deck`, `keynote` (a projector-ready stage engine with a starter template) and `scroll-story` (four or more alternating spatial patterns).
 - **Dramaturgy before layout** ([`dramaturgy.md`](visual-story/references/dramaturgy.md)). Bow & Arrow thesis, Sinatra Test, Sparkline or Kishotenketsu arc, claim headlines, one engineered peak on the feeling curve, and a 6-axis Fingerprint Gate so no two outputs look like the same dark AI template.
 - **Hybrid raster and vector** ([`hybrid-media.md`](visual-story/references/hybrid-media.md)). RGBA cutout actors over SVG and GSAP tracks, 3 to 6 layer parallax, looping WebP nodes with a static print frame, and a 5-slot prompt template locked to your hex palette.
 - **Style Roulette** ([`style-synthesis.md`](visual-story/references/style-synthesis.md) + [`style-roulette.py`](visual-story/scripts/style-roulette.py)). A cryptographic pick of medium, studio grammar and color energy, so the agent escapes its default look. Then `style image → layout comp → live HTML`.
@@ -106,6 +109,7 @@ The skill lives in [`visual-story/`](visual-story/). The entry point is a thin r
 | [`scheme.md`](visual-story/references/scheme.md) | interactive system map data model, camera, semantic zoom, popovers, legibility checks |
 | [`deck.md`](visual-story/references/deck.md) | GSAP slide timelines, wipe/drop/iris transitions, auto-fit headlines, raster PDF export |
 | [`keynote.md`](visual-story/references/keynote.md) | live hall projector decks + [`keynote/`](visual-story/keynote/) starter engine, scripts, and QA specs |
+| [`world.md`](visual-story/references/world.md) + [`world/`](visual-story/world/) | camera flight through one 3D world with stops for the speaker: engine on three.js, chapters that load on the way, characters on joints, checks for jumps, slow networks and touch |
 | [`scroll-story.md`](visual-story/references/scroll-story.md) | scroll-driven narrative pages, 4+ spatial pacing patterns, static-frame survivability, dense-GOP scrub video |
 | [`responsive.md`](visual-story/references/responsive.md) | portrait, landscape, tablet layouts + iPhone Safari 3× DPR GPU crash protection |
 | [`video-export.md`](visual-story/references/video-export.md) | frame-exact MP4 recording, dense-GOP scrub encoding, formats, sound, animated WebP previews |

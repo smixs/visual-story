@@ -26,6 +26,9 @@
 
 <table>
 <tr>
+<td colspan="2" valign="top"><a href="https://cgrowth.majento.ai"><img src="assets/gallery-07-world-flight.webp" width="100%" alt="Полёт по 3D-миру: камера летит через нарисованный мир и останавливается там, где говорит спикер"></a></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://memory.iva-agent.com"><img src="assets/gallery-01-motion-film.webp" width="100%" alt="Моушн-фильм: один холст, летающая камера, одна подпись на шаг"></a></td>
 <td width="50%" valign="top"><img src="assets/gallery-02-process-film.webp" width="100%" alt="Фильм по процессу: дорожки и токены идут по настоящему конвейеру"></td>
 </tr>
@@ -40,8 +43,8 @@
 </table>
 
 <p align="center">
-  <b>Открыть вживую:</b> <a href="https://memory.iva-agent.com">моушн-фильм</a> · <a href="https://visual.majento.ai">доклад</a><br>
-  <sub>Скролл-истории, пятый формат, собираются по <a href="visual-story/references/scroll-story.md"><code>scroll-story.md</code></a>.</sub>
+  <b>Открыть вживую:</b> <a href="https://cgrowth.majento.ai">полёт по 3D-миру</a> · <a href="https://memory.iva-agent.com">моушн-фильм</a> · <a href="https://visual.majento.ai">доклад</a><br>
+  <sub>Скролл-истории, шестой формат, собираются по <a href="visual-story/references/scroll-story.md"><code>scroll-story.md</code></a>.</sub>
 </p>
 
 ## Три скилла, один конвейер
@@ -86,7 +89,7 @@ npx skills add smixs/visual-story
 
 ## Чем он отличается
 
-- **Пять форматов, один роутер.** `motion-film`, `scheme`, `deck`, `keynote` (движок доклада на проекторе со стартовым шаблоном) и `scroll-story` (четыре и больше чередующихся пространственных паттерна).
+- **Шесть форматов, один роутер.** `world` (один 3D-мир вместо слайдов, с готовым движком), `motion-film`, `scheme`, `deck`, `keynote` (движок доклада на проекторе со стартовым шаблоном) и `scroll-story` (четыре и больше чередующихся пространственных паттерна).
 - **Драматургия до вёрстки** ([`dramaturgy.md`](visual-story/references/dramaturgy.md)). Тезис «Лук и стрела», тест Синатры, арка Sparkline или Kishotenketsu, заголовки-утверждения, один пик на кривой эмоций и 6-осевой Fingerprint Gate, чтобы результат не был похож на очередной тёмный AI-шаблон.
 - **Растр и вектор вместе** ([`hybrid-media.md`](visual-story/references/hybrid-media.md)). Вырезки-персонажи в RGBA поверх SVG и GSAP, параллакс от 3 до 6 слоёв, WebP-петли со статичным кадром для печати и промпт из 5 слотов с вашей hex-палитрой.
 - **Рулетка стилей** ([`style-synthesis.md`](visual-story/references/style-synthesis.md) и [`style-roulette.py`](visual-story/scripts/style-roulette.py)). Криптографический выбор материала, грамматики студии и энергии цвета, чтобы агент ушёл от своего привычного вида. Дальше `картинка стиля → картинка-макет → живой HTML`.
@@ -108,6 +111,7 @@ npx skills add smixs/visual-story
 | [`scheme.md`](visual-story/references/scheme.md) | данные интерактивной схемы, камера, смысловой зум, всплывающие окна, проверка читаемости |
 | [`deck.md`](visual-story/references/deck.md) | таймлайны GSAP, переходы wipe/drop/iris, автоподгонка заголовков, растровый PDF |
 | [`keynote.md`](visual-story/references/keynote.md) | доклад на проекторе и движок [`keynote/`](visual-story/keynote/), скрипты и спеки приёмки |
+| [`world.md`](visual-story/references/world.md) + [`world/`](visual-story/world/) | полёт камеры по одному 3D-миру с остановками под речь: движок на three.js, главы догружаются по дороге, персонажи на суставах, проверки рывков, слабой сети и касаний |
 | [`scroll-story.md`](visual-story/references/scroll-story.md) | скролл-истории, от 4 пространственных паттернов, выживаемость статичного кадра, dense-GOP видео |
 | [`responsive.md`](visual-story/references/responsive.md) | телефон стоя и лёжа, планшет, защита iPhone Safari 3× от краша GPU |
 | [`video-export.md`](visual-story/references/video-export.md) | покадровый MP4, dense-GOP для перемотки, звук, анимированный WebP |
