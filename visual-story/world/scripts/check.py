@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Checks a world by machine: what the eye misses on a fast laptop and the audience sees on stage.
 
-  python3 check.py <project folder, dist folder or address> [--only same,rest,motion,speed,load,touch] [--allow 41.5,109.6]
+  python3 check.py <project folder, dist folder or address> [--only same,rest,motion,kept,speed,load,touch] [--allow 41.5,109.6]
 
   same     one story time always gives one picture, whatever was shown before
   rest     at every stop the objects have already landed: nothing hangs in mid-air while the speaker talks
   motion   no frame jumps: every step is compared with its neighbours. Intended hits go to --allow
+  kept     stops remembered by capture.py keep look as they did when they were accepted
   speed    how long one frame takes to draw at 1600x900: a heavy scene stutters on a weaker laptop
   load     time to the first frame on a normal, a slow and a very slow network
   touch    a phone: asks to be turned, right half forward, left half back, a swipe does nothing
 Console errors and camera warnings fail the run as well.
 """
-import argparse, json, statistics, sys, time
+import argparse, base64, json, re, statistics, sys, time
+from pathlib import Path
+sys.dont_write_bytecode = True
 from cdp import Tab, address
 
 NETS = {"normal": (0, 0), "slow 1.6 Mbit/s": (1.6e6, 150), "very slow 0.4 Mbit/s": (4e5, 400)}
@@ -67,6 +70,25 @@ def motion(t: Tab, end: float, allow: list[float]) -> None:
         if d[i] > .5 + 2.6 * usual and not any(abs(i / fps - x) < .15 for x in allow):
             found.append((i / fps, d[i], usual))
     line(not found, "motion", f"{n} frames, no jumps" if not found else "; ".join(f"{T:.2f} s changes by {x:.1f} while its neighbours change by {u:.1f}" for T, x, u in found[:12]))
+
+
+def kept(where: str, url: str, asked: bool) -> None:
+    site = Path(where)
+    found = [] if where.startswith("http") else sorted((site / "kept").glob("stop-*.png")) or sorted((site.resolve().parent / "kept").glob("stop-*.png"))
+    if not found:
+        return skip("kept", "nothing remembered yet: capture.py keep <project> <stop> after a stop is accepted") if asked else None
+    with Tab("world-kept") as t:
+        t.size(1600, 900)
+        t.open(url + "?cap=1&dpr=1")
+        worst: dict[int, int] = {}
+        for p in found:
+            stop, A = re.fullmatch(r"stop-(\d+)-([\d.]+)", p.stem).groups()
+            n = t.ev("""(async () => { const c = document.querySelector('canvas'), read = (x) => { const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const g = s.getContext('2d'); g.drawImage(x, 0, 0); return g.getImageData(0, 0, s.width, s.height).data; };
+              const was = new Image(); was.src = 'data:image/png;base64,%s'; await was.decode(); if (was.width !== c.width) return -1;
+              __world.draw(__world.stops[%d], %s); const a = read(was), b = read(c); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 8) n++; return n; })()""" % (base64.b64encode(p.read_bytes()).decode(), int(stop), A))
+            worst[int(stop)] = max(worst.get(int(stop), 0), n) if n >= 0 else 1 << 30
+        for stop, n in worst.items():
+            line(n < 100, f"kept, stop {stop}", "as it was accepted" if n < 100 else "taken at another size, remember it again" if n == 1 << 30 else f"{n} of 1440000 pixels look different from the accepted picture. Meant it? capture.py keep again")
 
 
 def arrive(t: Tab, limit: float = 90) -> bool:
@@ -125,10 +147,10 @@ def touch(url: str) -> None:
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("where")
-    a.add_argument("--only", default="same,rest,motion,speed,load,touch")
+    a.add_argument("--only", default="")
     a.add_argument("--allow", default="")
     o = a.parse_args()
-    url, only = address(o.where), o.only.split(",")
+    url, only = address(o.where), (o.only or "same,rest,motion,kept,speed,load,touch").split(",")
     if {"same", "rest", "motion"} & set(only):
         with Tab("world-check") as t:
             t.size(640, 360)
@@ -143,6 +165,8 @@ def main() -> None:
             if "motion" in only:
                 skip("motion", "one stop, no flights yet") if one else motion(t, end, [float(x) for x in o.allow.split(",") if x])
             line(not t.log, "console", "; ".join(dict.fromkeys(t.log)) or "clean")
+    if "kept" in only:
+        kept(o.where, url, bool(o.only))
     if "speed" in only:
         speed(url)
     if "load" in only:

@@ -1,7 +1,9 @@
 """One headless tab driven through the Chrome protocol: slow networks, real touches, console errors. Stdlib and agent-browser only."""
-import base64, functools, gzip, http.server, json, os, socket, struct, subprocess, threading, time
+import base64, functools, gzip, http.server, json, os, signal, socket, struct, subprocess, sys, threading, time
 from pathlib import Path
 from urllib.parse import urlparse
+
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))      # a killed script still closes its browser
 
 
 class Tab:
@@ -90,9 +92,13 @@ class Tab:
         self("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=scale, mobile=phone, **({"screenOrientation": turn} if phone else {}))
 
     def open(self, url: str, until: str = "!!(window.__world && __world.ready)", limit: float = 90) -> float:
-        t0 = time.time()
+        t0 = front = time.time()
+        self("Page.bringToFront")                          # a hidden tab draws no frames, and the show would never open
         self("Page.navigate", url=url)
         while time.time() - t0 < limit:
+            if time.time() - front > 2:
+                front = time.time()
+                self("Page.bringToFront")
             if self.ev(until):
                 return time.time() - t0
             time.sleep(.05)
