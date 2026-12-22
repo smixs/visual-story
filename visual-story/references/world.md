@@ -14,7 +14,7 @@ Live reference: [cgrowth.majento.ai](https://cgrowth.majento.ai) (18 stops, 136 
 
 1. **Find one material that can become everything.** Name at least three different things in this story that the same material turns into. In the reference paper folds: an agent is a paper bird, a skill is a sheet with text, a hundred agents are a flock.
    **Why:** if the material is only a backdrop, the result is a slide deck with a wallpaper. When it changes shape, the metaphor carries the argument.
-   **The material comes from the story, everything else from the style roulette:** palette, second medium, rhythm. Roll again when the result fights the material or repeats the reference; two rolls may be combined.
+   **The material comes from the story, everything else from the style roulette:** second medium, rhythm, the colours around it. The material keeps its own colour. Someone who has not heard the title must name it from the picture alone. Roll again when the result fights the material or repeats the reference; two rolls may be combined.
 2. **Make the route the argument.** One place, one claim. The flight between two places must show how the claims are related: from one to many, from inside to outside, from storm to calm.
 3. **Fill in the route table and show it to the user before drawing anything:**
 
@@ -141,6 +141,7 @@ Then the whole video goes to a model that understands video, see [qa.md](qa.md).
 | A click between two worlds | Different texture size or camera breathing at the switch | `Seam` with the same camera, `breath` at 0 |
 | After a jump to the last stop the picture was black | A frame relied on something drawn earlier | `check.py --only same` |
 | A cube hung in the air while the speaker talked | The action ended after the stop | `check.py --only rest` |
+| Ground coffee looked like coal | The roulette palette had no brown, and the material was painted to fit it | The material keeps its natural colour, the palette goes to everything around it |
 | Dark rim around moving cut-outs | Black colour under transparent pixels | `cut-layers.py` fills it from the nearest painted pixels |
 | A forearm showed below its sleeve | The hidden part of a layer came out at a large angle | Turn every joint to its extremes and trim what shows |
 | The first version waited 5.5 s for 6 MB | Everything was downloaded before the first frame | `data-first`, chapters, pictures at screen size |
