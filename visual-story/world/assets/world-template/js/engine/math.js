@@ -30,6 +30,17 @@ export const ease = {
   back: (x) => { x = clamp(x); return 1 + 2.45 * (x - 1) ** 3 + 1.45 * (x - 1) ** 2; },
 };
 
+/**
+ * The speed of a flight with things to see on the way: gather speed, keep it, brake for long. ease.fly covers half of the way in a fifth of the time,
+ * so near objects only flash by. full: when the top speed is reached, brake: when it ends, both in shares of the flight
+ */
+export function cruise(full = .29, brake = .46, n = 400) {
+  const S = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, way = [0];
+  for (let i = 1; i <= n; i++) { const x = (i - .5) / n; way.push(way[i - 1] + S(x / full) * (1 - S((x - brake) / (1 - brake)) ** .7)); }
+  return (x) => { const q = clamp(x) * n, i = Math.min(n - 1, Math.floor(q)); return lerp(way[i], way[i + 1], q - i) / way[n]; };
+}
+ease.cruise = cruise();
+
 /** 0 before a, 1 after b, eased in between */
 export const ramp = (t, a, b, e = ease.out) => e(clamp((t - a) / (b - a || 1e-6)));
 /** in during a..b, out during c..d */

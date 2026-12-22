@@ -18,19 +18,32 @@ export const AIR_GLSL = `
   uniform float uTime, uHazeFrom, uHazeK; uniform vec3 uHaze, uLight;
   vec3 air(vec3 c, vec3 w) { float d = max(0., distance(cameraPosition, w) - uHazeFrom); return mix(c, uHaze, (1. - exp(-d * uHazeK)) * .94); }`;
 
+// ---------- your own motion and paint ----------
+/**
+ * Cards and solids take pieces of GLSL, so the text of the engine's shaders never has to be patched:
+ *   move:     changes the point p before it goes into the world:       move: 'p.y -= mod(uFall + p.x, 4.);'
+ *   paint:    changes the colour c (0..1) before the haze, cards also the opacity a, vU is the place on the picture:   paint: 'c = mix(c, vec3(.8, .1, .1), step(1. - uRipe, vU.y));'
+ *   uniforms: numbers, vectors, colours and textures for both, already declared:   uniforms: { uRipe: { value: 0 } }, later uni(mesh).uRipe.value = ...
+ *   glsl:     functions, constants and varyings on top of both shaders
+ */
+const kind = (v) => (v?.isTexture ? 'sampler2D' : v?.isVector2 ? 'vec2' : v?.isVector3 || v?.isColor ? 'vec3' : v?.isVector4 ? 'vec4' : 'float');
+const extra = (o) => Object.entries(o.uniforms || {}).map(([n, u]) => `uniform ${kind(u.value)} ${n};`).join(' ') + (o.glsl || '') + '\n';
+
 // ---------- cards ----------
 /** For your own planes. map must have premultiplied alpha, as everything from tex() and canvasTexture() does */
 export function cardMaterial(map, o = {}) {
   return new THREE.ShaderMaterial({
     transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: !o.front, side: THREE.DoubleSide,
     uniforms: { ...AIR, map: { value: map }, uO: { value: 1 }, uTint: { value: hex(o.tint || '#fff') }, uTintK: { value: o.tintK || 0 }, uNear: { value: o.near || 0 },
-      uFoot: { value: o.foot || 0 }, uSway: { value: o.sway || 0 }, uPhase: { value: o.phase || 0 }, uAir: { value: o.front ? 0 : 1 } },
-    vertexShader: `varying vec2 vU; varying vec3 vW; uniform float uSway, uPhase, uTime;
-      void main() { vU = uv; vec3 p = position; p.x += uSway * uv.y * uv.y * sin(uTime * 1.1 + uPhase); vec4 w = modelMatrix * vec4(p, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: AIR_GLSL + `varying vec2 vU; varying vec3 vW; uniform sampler2D map; uniform float uO, uTintK, uNear, uFoot, uAir; uniform vec3 uTint;
+      uFoot: { value: o.foot || 0 }, uSway: { value: o.sway || 0 }, uPhase: { value: o.phase || 0 }, uAir: { value: o.front ? 0 : 1 }, ...o.uniforms },
+    vertexShader: extra(o) + `varying vec2 vU; varying vec3 vW; uniform float uSway, uPhase, uTime;
+      void main() { vU = uv; vec3 p = position; p.x += uSway * uv.y * uv.y * sin(uTime * 1.1 + uPhase); ${o.move || ''}
+        vec4 w = modelMatrix * vec4(p, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: AIR_GLSL + extra(o) + `varying vec2 vU; varying vec3 vW; uniform sampler2D map; uniform float uO, uTintK, uNear, uFoot, uAir; uniform vec3 uTint;
       void main() { vec4 t = texture2D(map, vU); if (t.a < .004) discard; vec3 c = mix(t.rgb / t.a, uTint, uTintK); float a = t.a * uO;
         if (uNear > 0.) a *= smoothstep(uNear * .3, uNear, distance(cameraPosition, vW));
         if (uFoot > 0.) a *= smoothstep(0., uFoot, vU.y);
+        ${o.paint || ''}
         gl_FragColor = vec4(mix(c, air(c, vW), uAir) * a, a); }`,
   });
 }
@@ -48,7 +61,10 @@ export function card(name, width, o = {}) {
 }
 
 // ---------- solid shapes ----------
-/** Any three.js geometry with soft light and the same haze. map: a seamless picture of the material from img/, scale: how many world units it covers */
+/**
+ * Any three.js geometry with soft light and the same haze. map: a seamless picture of the material from img/, scale: how many world units it covers.
+ * melt: [y1, y2] dissolves the shape into the haze between two heights: a wire that enters the flat picture of a cloud otherwise ends as if it was cut
+ */
 export const solid = (geometry, color, o = {}) => new THREE.Mesh(geometry, solidMaterial(color, o));
 /** The same material alone, for an InstancedMesh with a crowd */
 export function solidMaterial(color, o = {}) {
@@ -56,13 +72,14 @@ export function solidMaterial(color, o = {}) {
   if (map) map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;      // mirrored tiles have no seams even when the picture is not perfect
   return new THREE.ShaderMaterial({
     side: o.side ?? THREE.FrontSide, defines: map ? { MAP: 1 } : {},
-    uniforms: { ...AIR, map: { value: map }, uScale: { value: o.scale || 4 }, uC: { value: hex(color) }, uShade: { value: hex(o.shade || '#8C8C94') }, uFlat: { value: o.flat ? 1 : 0 }, uGloss: { value: o.gloss || 0 } },
-    vertexShader: `varying vec3 vN, vW, vP, vM; void main() { vec4 p = vec4(position, 1.); vec3 n = normal; vP = position; vM = normal;
+    uniforms: { ...AIR, map: { value: map }, uScale: { value: o.scale || 4 }, uC: { value: hex(color) }, uShade: { value: hex(o.shade || '#8C8C94') }, uFlat: { value: o.flat ? 1 : 0 }, uGloss: { value: o.gloss || 0 }, uMelt: { value: new THREE.Vector2(...(o.melt || [0, 0])) }, ...o.uniforms },
+    vertexShader: extra(o) + `varying vec3 vN, vW, vP, vM; void main() { vec4 p = vec4(position, 1.); vec3 n = normal; vP = position; vM = normal;
       #ifdef USE_INSTANCING
         p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
       #endif
+      ${o.move || ''}
       vec4 w = modelMatrix * p; vW = w.xyz; vN = mat3(modelMatrix) * n; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: AIR_GLSL + `varying vec3 vN, vW, vP, vM; uniform vec3 uC, uShade; uniform float uFlat, uGloss, uScale; uniform sampler2D map;
+    fragmentShader: AIR_GLSL + extra(o) + `varying vec3 vN, vW, vP, vM; uniform vec2 uMelt; uniform vec3 uC, uShade; uniform float uFlat, uGloss, uScale; uniform sampler2D map;
       void main() { vec3 n = normalize(uFlat > .5 ? cross(dFdx(vW), dFdy(vW)) : vN); if (uFlat < .5 && !gl_FrontFacing) n = -n;
         vec3 c = uC;
         #ifdef MAP                                    // three projections: the material does not stretch on steep sides and needs no unwrapping
@@ -71,13 +88,24 @@ export function solidMaterial(color, o = {}) {
         #endif
         c *= mix(uShade, vec3(1.), smoothstep(-.55, .8, dot(n, uLight)));
         c += uGloss * pow(max(0., dot(n, normalize(uLight + normalize(cameraPosition - vW)))), 40.);
-        gl_FragColor = vec4(air(c, vW), 1.); }`,
+        ${o.paint || ''}
+        c = air(c, vW); ${o.melt ? 'c = mix(c, uHaze, smoothstep(uMelt.x, uMelt.y, vW.y));' : ''} gl_FragColor = vec4(c, 1.); }`,
   });
 }
 
 // ---------- sky and ground ----------
 // Drawing order (renderOrder): sky -1000, ground -900, contact shadows -800, cards 0 from far to near, words 900 on top of everything.
 // Solid shapes are always drawn before cards.
+/**
+ * Cards are sorted one by one, by the middle of each picture. A thing made of several cards (a thick leaf, a bunch) falls apart as soon as a cloud gets between them.
+ * queue.add(group) gives the whole thing one place by its own distance to the lens. Call queue.sort(camera) in draw, right after path.apply
+ */
+export class Queue {
+  constructor() { this.things = []; this.at = new THREE.Vector3(); }
+  /** ahead: world units closer to the viewer than it really is */
+  add(thing, ahead = 0) { const cards = []; thing.traverse((m) => m.material?.transparent && cards.push(m)); this.things.push({ thing, cards, ahead }); return thing; }
+  sort(camera) { for (const { thing, cards, ahead } of this.things) { const far = 400 - camera.position.distanceTo(thing.getWorldPosition(this.at)) + ahead; cards.forEach((m, i) => (m.renderOrder = far + i * .001)); } }
+}
 export class Sky {
   constructor() {
     this.u = { uTop: { value: hex('#CFCFD2') }, uLow: { value: AIR.uHaze.value }, uSun: { value: vec(0, .12, -1).normalize() }, uSunR: { value: .1 }, uSunC: { value: hex('#F4F4F4') } };
@@ -146,7 +174,7 @@ export class Words {
     if (o.facing) { const eye = new THREE.Object3D(); eye.position.set(...o.facing[0]); eye.lookAt(...o.facing[1]); this.g.quaternion.copy(eye.quaternion).multiply(new THREE.Quaternion(0, 1, 0, 0)); }
     this.g.visible = false;
   }
-  /** from: the first word appears. until: everything leaves */
+  /** from: the first word appears. until: everything leaves. The group hides .45 s later with all its children: crumbs that fall longer need a group of their own */
   show(T, from, until = 1e9, step = .07) {
     this.g.visible = T > from && T < until + .45;
     if (this.g.visible) this.words.forEach((m, i) => { const came = ramp(T, from + i * step, from + i * step + .6), gone = ramp(T, until, until + .4, ease.in); m.visible = came > .001 && gone < .999; this.reveal(m, came, gone, i); });

@@ -6,7 +6,8 @@ const curve = (pts) => new CatmullRomCurve3(pts.map((p) => new Vector3(...p)), f
 
 /**
  * from, to: story time. eye: points the camera flies through. look: points it looks at. Both need two points or more.
- * fov: number or [start, extra in the middle, end]. roll: degrees of banking in a turn.
+ * eye is cut into equal lengths, look into equal numbers of points: point k of n is looked at when the eye has passed k / (n - 1) of its way.
+ * fov: number or [start, extra in the middle, end]. roll: degrees of banking in a turn. curveOf: ease.fly, or ease.cruise when there is much to see on the way.
  */
 export const shot = (from, to, eye, look, { fov = 28, roll = 0, curveOf = ease.fly } = {}) =>
   ({ from, to, eye: curve(eye), look: curve(look), ends: [eye, look], fov: Array.isArray(fov) ? fov : [fov, 0, fov], roll, curveOf });
@@ -42,6 +43,21 @@ export class CameraPath {
     const { fov } = this.at(T), h = 2 * distance * Math.tan(fov * Math.PI / 360);
     const ahead = this.look.clone().sub(this.eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), up = right.clone().cross(ahead);
     return this.eye.clone().addScaledVector(ahead, distance).addScaledVector(right, (x - .5) * h * 16 / 9).addScaledVector(up, (.5 - y) * h).toArray();
+  }
+
+  /**
+   * The first moment when the camera gets somewhere: path.when((eye) => eye.y > 10). Things near the lens placed by such a moment
+   * keep their place in the shot when the flight gets another timing
+   */
+  when(there, from = this.shots[0].from, to = this.shots.at(-1).to) {
+    const yes = (T) => { this.at(T); return there(this.eye, this.look); };
+    for (let b = from; b <= to; b += 1 / 60) if (yes(b)) {
+      let a = Math.max(from, b - 1 / 60);
+      for (let i = 0; i < 20; i++) { const m = (a + b) / 2; yes(m) ? (b = m) : (a = m); }
+      return b;
+    }
+    console.warn(`the camera never gets there between ${from} and ${to}: ${there}`);
+    return to;
   }
 
   /** breath: how far the resting camera drifts, in world units. 0 when the frame must match another one exactly */
