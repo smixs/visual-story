@@ -39,7 +39,10 @@ Each showing is a link or a picture, followed by a pause for the answer:
 2. **One scene in motion** together with the flight into it.
 3. **The whole route, rough.** All stops, all words, no polish.
 
-**Why:** the engine gives no taste. In the reference show the human caught, one after another, a bird looking up while hanging down, hair that stretched with a waving arm, and a headline that promised a law where there was only news. No script and no model reported these.
+When a stop is accepted, remember it: `capture.py keep <project> 0`. From then on `check.py --only kept` proves that later work has not moved it.
+**Why:** a shader edit shifts pixels even where it does nothing, and a frame that the owner has approved must not change behind their back.
+
+**Why three showings:** the engine gives no taste. In the reference show the human caught, one after another, a bird looking up while hanging down, hair that stretched with a waving arm, and a headline that promised a law where there was only news. No script and no model reported these.
 If the user asked for the finished thing without stops, go through the same three points yourself and look at the frames before moving on.
 
 ## 3. Start from the engine
@@ -57,6 +60,7 @@ You get a grey scene with three stops that uses every part once. Replace the sce
 
 **The one law: `draw(T, A)` computes the whole frame from two numbers and remembers nothing.** `T` is the story time and stands still at a stop. `A` is the ambient time and never stops: breathing, wind, blinking.
 **Why:** going back, jumping to a chapter, taking pictures, recording video and finding jumps all work only because one `T` always gives one frame.
+An ambient motion whose speed depends on `T` (a stream that calms down at the stop) must not be `A * speed(T)`: it jumps by the whole age of the show. Add the way covered instead: `A * slow + distance(T)`.
 
 | Block | What it does |
 |---|---|
@@ -64,6 +68,10 @@ You get a grey scene with three stops that uses every part once. Replace the sce
 | `card(name, width, { at, near, foot, sway, flip, tint })` | A cut-out picture from `img/`. `near` dissolves it before it hits the lens, `foot` softens the lower edge |
 | `solid(geometry, color, { map, scale })`, `solidMaterial(...)` | Any three.js geometry with the same light and haze. `map` covers it with a seamless picture of your material, without unwrapping. The material alone goes to an `InstancedMesh` for crowds |
 | `path.place(T, x, y, distance)` | From the comp to the world: the point seen at the share (x, y) of the frame at the moment `T` |
+| `path.when((eye) => eye.y > 10)` | The moment when the camera gets there. Things near the lens placed by such a moment stay in the shot when the timing changes |
+| `move`, `paint`, `uniforms`, `glsl` in `card` and `solid` | Your own motion and paint as pieces of GLSL: falling grains, ripening enamel. Do not patch the engine's shader text, the next engine version breaks it silently |
+| `melt: [y1, y2]` in `solid` | Dissolves a wire or a pole into the haze between two heights. Without it a solid ends at the flat picture of a cloud as if it was cut |
+| `Queue` | One place in the drawing order for a thing made of several cards. Without it a cloud slips between them |
 | `Sky`, `ground`, `contact` | Sky with a sun, floor, contact shadow. Drawing order is written in `kit.js` above `Sky` |
 | `new Words(lines, size, { at, align, reveal })`, `.show(T, from, until)` | Text inside the world. Write your own `reveal` so that words arrive the way this world moves. `facing: [eye, look]` keeps long lines straight when the camera looks up |
 | `new Puppet(RIGS.name, width, at)` | A character on joints, see [hybrid-media.md](hybrid-media.md), Pattern 5 |
@@ -79,7 +87,7 @@ Address options for work: `?stop=2`, `?t=12.5`, `?auto` (plays by itself). Keys:
 - Lock one style picture, then generate every element with it as the reference, on a transparent background, in **front view at eye level, without a floor or a cast shadow**. A picture with its own perspective falls out of the world as soon as the camera moves. Prompts and alpha checks: [hybrid-media.md](hybrid-media.md).
 - Ask for small things as one sheet (four trees, four clouds) and cut it: they share line weight and light, and cost one generation. `cut-sheet.py <sheet.png> <project>/img <width> name1 name2` cuts, cleans the edges and makes the body fully solid.
 - Keep sources in `<project>/raw/` (style picture, comp, sheets) and finished pictures in `<project>/img/`: the engine reads only `img/`. For single cut-outs: `pack-assets.py raw/<file> --out <project>/img --expect-alpha`.
-- A flat card can have thickness: five or six copies of it, each a hair behind the previous one and darker, look like cut steel or cardboard from the side.
+- A flat card can have thickness: five or six copies of it, each a hair behind the previous one and darker, look like cut steel or cardboard from the side. Put the group into a `Queue`.
 - When the generator refuses a harmless picture, describe the object in plainer words: anatomy-like terms for a fruit or a shell trip its filter.
 - Save each picture at the size it reaches on screen, not at the size it was generated. Pixels needed across: `width / (2 * distance * tan(fov / 2)) * frameHeight * 1.6`, with the nearest distance the camera gets to it. In the reference this step alone cut 6 MB to 2.4 MB with no visible loss.
 - Make the haze the colour of the sky at the horizon. Haze and contact shadows are what turn separate cut-outs into one place.
@@ -91,6 +99,8 @@ Address options for work: `?stop=2`, `?t=12.5`, `?auto` (plays by itself). Keys:
 - Aim the look points slightly ahead of the eye points, so the viewer sees the destination before arriving.
 - Widen the lens in the middle of a long flight (`fov: [28, 12, 28]`) and bank up to 10 degrees in turns. That is what the body reads as flying.
 - Fly past near objects. Speed is visible only against something close.
+- The default curve `ease.fly` covers half of the way in a fifth of the time: right for a hop, too hasty when there are things to see. Take `curveOf: ease.cruise` for those flights, or `cruise(full, brake)` with your own shares. An object needs about half a second in the frame to be noticed.
+- Small fast things strobe at 60 frames per second. Stretch them along their way by a third of what the lens covers in one frame, and shrink those that come close to the lens, or grains turn into rocks.
 - Keep text and faces inside the middle 16:9. Wider screens and phones show more scenery at the sides.
 
 ## 6. Acting
@@ -104,7 +114,9 @@ Address options for work: `?stop=2`, `?t=12.5`, `?auto` (plays by itself). Keys:
 
 ## 7. Changing worlds without a cut
 
-The last frame of world A becomes a picture on an object of world B: a screen, a page, a sign. The template shows it on its third stop.
+**Inside one world: through a cloud.** Scenery of the next stop is often already visible from the previous one. Let the lens fly through something (steam, leaves, a dark arch), thicken the haze for a third of a second and swap the scenery there. Raise `AIR.uHazeK` and lower `AIR.uHazeFrom` as a function of `T`, and bring them back.
+
+**Between two worlds: through a picture.** The last frame of world A becomes a picture on an object of world B: a screen, a page, a sign. The template shows it on its third stop.
 
 - `seam.shoot(renderer, sceneA, cameraA)` draws world A into a picture with the very same camera and pixel count.
 - `seam.fill(cameraB, distance)` sizes the panel so that it covers the frame exactly. Then camera B pulls back.
@@ -125,11 +137,16 @@ The last frame of world A becomes a picture on an object of world B: a screen, a
 python3 <skill>/scripts/story-lint.py --mode world <project>
 python3 <skill>/world/scripts/build.py <project> --dist       # dist/ is what you publish
 python3 <skill>/world/scripts/capture.py stops <project>      # every stop as a picture, plus one sheet: open and look
-python3 <skill>/world/scripts/check.py <project>/dist         # same, rest, motion, speed, load, touch; --only runs a part
+python3 <skill>/world/scripts/capture.py flight <project> 0 8  # a sheet of one flight, a frame every quarter of a second: read it like a storyboard
+python3 <skill>/world/scripts/check.py <project>/dist         # same, rest, motion, kept, speed, load, touch; --only runs a part
 python3 <skill>/world/scripts/capture.py video <project>      # 1920x1080, 60 fps, also the plan B for the stage
 ```
 
-Run `check.py` parts in parallel (`--only motion`, `--only load`): each opens its own browser. `speed` runs alone, or the others spoil its numbers. With one stop, `rest` and `motion` have nothing to compare and say `skip`: that is not a pass. After publishing run it again with the live address. An intended hit goes to `--allow 41.5`.
+Run `check.py` parts in parallel (`--only motion`, `--only load`): each opens its own browser. `speed` runs alone, or the others spoil its numbers. With one stop, `rest` and `motion` have nothing to compare and say `skip`: that is not a pass.
+
+**What the numbers do not say.** `speed` is the cost of drawing one frame. Smoothness has to be watched once on the real machine: the headless browser is slow even on a blank page. `motion` compares whole frames, so a small thing that pops out of existence goes unseen: look at the flight sheet.
+
+After publishing run it again with the live address. An intended hit goes to `--allow 41.5`.
 
 Then the whole video goes to a model that understands video, see [qa.md](qa.md). For the stage, give the speaker three things: the link, the video file, and the folder `dist/` with a one-line local server in case the network dies. If the talk goes through a video call, rehearse in that very program: screen sharing cuts the frame rate and blurs fine detail, and no script here can measure it.
 
@@ -141,6 +158,7 @@ Then the whole video goes to a model that understands video, see [qa.md](qa.md).
 | A click between two worlds | Different texture size or camera breathing at the switch | `Seam` with the same camera, `breath` at 0 |
 | After a jump to the last stop the picture was black | A frame relied on something drawn earlier | `check.py --only same` |
 | A cube hung in the air while the speaker talked | The action ended after the stop | `check.py --only rest` |
+| Leaves flashed by and nobody saw them | `ease.fly` rushes through the middle of the way | `curveOf: ease.cruise`, one second more |
 | Ground coffee looked like coal | The roulette palette had no brown, and the material was painted to fit it | The material keeps its natural colour, the palette goes to everything around it |
 | Dark rim around moving cut-outs | Black colour under transparent pixels | `cut-layers.py` fills it from the nearest painted pixels |
 | A forearm showed below its sleeve | The hidden part of a layer came out at a large angle | Turn every joint to its extremes and trim what shows |

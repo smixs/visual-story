@@ -80,10 +80,11 @@ kill "$SRV_PID" 2>/dev/null || true
 **Tip:** For keynote decks, run `keynote/scripts/shoot-all.sh <project>` to capture every slide at `1600×900` and assemble `all.jpg` automatically.
 
 ### Batch Contact Sheet Review
-Combine captures into a contact sheet (`-label ""` prevents missing-font errors in ImageMagick):
+Combine captures into a contact sheet. ImageMagick without a configured font writes the sheet and still ends with an error, so name any font file you have:
 
 ```bash
-magick montage -label "" "$OUT"/*.png -tile 3x2 -geometry 640x360+8+8 -background '#888' "$OUT/sheet.jpg"
+FONT=$(find /System/Library/Fonts /usr/share/fonts -name '*.ttf' 2>/dev/null | head -1)
+magick montage -font "$FONT" -label "" "$OUT"/*.png -tile 3x2 -geometry 640x360+8+8 -background '#888' "$OUT/sheet.jpg"
 ```
 
 Open every contact sheet or key frame visually and verify this checklist:
@@ -113,6 +114,7 @@ Frames prove layout. They say nothing about rhythm, weight or a jump between two
 2. Send the **whole file in one request**. Do not cut it into frames: timing is what you are asking about.
 3. Ask a strict question: *"You are a motion design director. Score idea, choreography, craft, legibility from 1 to 10. List every flaw with its second: jumps, sliding feet, objects hanging in the air, text that leaves too early, anatomy, two things fighting for attention."*
 4. Fix the causes that you can confirm with your own eyes at the named second. Discard the rest: such models also report flaws that are not there.
+5. Ask once per version and do not chase the number. In one trial four real flaws were fixed between two reviews, and all four scores stayed the same.
 
 **Treat the score as a hint and the human as the judge.** The reference world was scored 6 out of 10 three times and accepted by its owner. The list of seconds was worth more than the number.
 
@@ -125,7 +127,7 @@ Frames prove layout. They say nothing about rhythm, weight or a jump between two
 
 ## Cleanup Before Delivery
 
-Delete temporary QA screenshots in `.scratch/`, close all `agent-browser` sessions (`agent-browser --session "$S" close`), and terminate your local HTTP server by its exact `$SRV_PID`.
+Delete temporary QA screenshots in `.scratch/`, close all `agent-browser` sessions (`agent-browser --session "$S" close`), and terminate your local HTTP server by its exact `$SRV_PID`. `agent-browser session list` shows sessions left by a script that was killed.
 
 ---
 
