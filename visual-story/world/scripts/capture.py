@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Pictures and video straight from the scene: every frame is drawn on purpose, nothing is recorded from the screen.
+
+  python3 capture.py stops <project> [--out folder]            a PNG of every stop and one sheet with all of them
+  python3 capture.py shot <project> 3.2 5 7.75 [--out folder]  PNG of any moments
+  python3 capture.py video <project> [--out folder]            world.mp4, 1920x1080, 60 frames per second (needs ffmpeg)
+"""
+import argparse, base64, http.server, shutil, subprocess, sys, time
+from pathlib import Path
+from cdp import Tab, address
+
+FPS, PARTS, REST = 60, 3, 2.2
+got: dict[str, bytearray] = {}
+done: dict[str, str] = {}
+
+
+class Take(http.server.SimpleHTTPRequestHandler):
+    def do_POST(self) -> None:
+        _, part, what = self.path.split("/")
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        if what == "done":
+            done[part] = body.decode()
+        else:
+            got.setdefault(part, bytearray()).extend(body)
+        self.send_response(204)
+        self.end_headers()
+
+
+ENCODE = """(() => { const P = %d, N = %d, F = %d, REST = %f; (async () => {
+  const c = document.querySelector('canvas'), line = [], stops = __world.stops; let T = 0, A = 3;
+  const rest = (s) => { for (let i = 0; i < s * F; i++) { line.push([T, A]); A += 1 / F; } };
+  rest(REST); for (const s of stops.slice(1)) { while (T < s - 1e-6) { T = Math.min(s, T + 1 / F); A += 1 / F; line.push([T, A]); } rest(s === stops.at(-1) ? REST * 1.8 : REST); }
+  const a = Math.floor(line.length * P / N), b = Math.floor(line.length * (P + 1) / N); let buf = [], size = 0, sent = Promise.resolve(), err = '';
+  const send = () => { const x = new Blob(buf); buf = []; size = 0; sent = sent.then(() => fetch('/' + P + '/data', { method: 'POST', body: x })); };
+  const e = new VideoEncoder({ output: (k) => { const u = new Uint8Array(k.byteLength); k.copyTo(u); buf.push(u); size += u.length; if (size > 4e6) send(); }, error: (x) => { err = String(x); } });
+  e.configure({ codec: 'avc1.64002A', width: 1920, height: 1080, bitrate: 18e6, framerate: F, avc: { format: 'annexb' } });
+  for (let i = a; i < b && !err; i++) { __world.draw(...line[i]); const f = new VideoFrame(c, { timestamp: Math.round((i - a) * 1e6 / F), duration: Math.round(1e6 / F) }); e.encode(f, { keyFrame: (i - a) %% (F * 2) === 0 }); f.close(); while (e.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 2)); }
+  await e.flush(); send(); await sent; await fetch('/' + P + '/done', { method: 'POST', body: err || 'ok ' + (b - a) });
+})().catch((x) => fetch('/' + P + '/done', { method: 'POST', body: String(x) })); })()"""
+
+
+SHEET = """(() => { const n = %d, s = document.createElement('canvas'), W = 648, H = 368, x = s.getContext('2d'); s.width = W * Math.min(3, n) + 8; s.height = H * Math.ceil(n / 3) + 8;
+  x.fillStyle = '#888'; x.fillRect(0, 0, s.width, s.height); x.imageSmoothingQuality = 'high';
+  window.__sheet = (i) => (i === undefined ? s.toDataURL('image/jpeg', .9) : x.drawImage(document.querySelector('canvas'), 8 + (i %% 3) * W, 8 + Math.floor(i / 3) * H, 640, 360)); return 1; })()"""
+
+
+def pictures(url: str, out: Path, times: list[float] | None) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    made = []
+    with Tab("world-shot") as t:
+        t.size(1600, 900)
+        t.open(url + "?cap=1&dpr=1")
+        times_or_stops = times or t.ev("__world.stops")
+        t.ev(SHEET % len(times_or_stops))
+        for i, T in enumerate(times_or_stops):
+            b = t.ev(f"(__world.draw({T}, {T} + 3), __sheet({i}), document.querySelector('canvas').toDataURL('image/png'))")
+            p = out / (f"{T:07.2f}.png" if times else f"stop-{i:02d}.png")
+            p.write_bytes(base64.b64decode(b.split(",")[1]))
+            made.append(p)
+        if len(made) > 1:
+            (out / "sheet.jpg").write_bytes(base64.b64decode(t.ev("__sheet()").split(",")[1]))
+            made.append(out / "sheet.jpg")
+        if t.log:
+            print("console:", "; ".join(dict.fromkeys(t.log)))
+    print("\n".join(map(str, made)))
+
+
+def video(url: str, out: Path) -> None:
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg is missing: brew install ffmpeg or apt install ffmpeg")
+    out.mkdir(parents=True, exist_ok=True)
+    tabs = [Tab(f"world-video{i}") for i in range(PARTS)]
+    try:
+        for i, t in enumerate(tabs):
+            t.__enter__()
+            t.size(1920, 1080)
+            t.open(url + "?cap=1&dpr=1")
+            t.ev(ENCODE % (i, PARTS, FPS, REST) + ", 1")
+        t0 = time.time()
+        while len(done) < PARTS and time.time() - t0 < 1800:
+            time.sleep(.5)
+    finally:
+        for t in tabs:
+            t.__exit__()
+    if len(done) < PARTS or not all(v.startswith("ok") for v in done.values()):
+        sys.exit(f"video failed: {done or 'no answer from the browser'}")
+    raw = out / "world.h264"
+    raw.write_bytes(b"".join(bytes(got[str(i)]) for i in range(PARTS)))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-r", str(FPS), "-i", str(raw), "-c", "copy", "-movflags", "+faststart", str(out / "world.mp4")], check=True)
+    raw.unlink()
+    print(out / "world.mp4", f"{sum(int(v.split()[1]) for v in done.values()) / FPS:.1f} s")
+
+
+def main() -> None:
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("what", choices=("stops", "shot", "video"))
+    a.add_argument("project")
+    a.add_argument("times", nargs="*", type=float)
+    a.add_argument("--out", type=Path)
+    o = a.parse_args()
+    if o.what == "shot" and not o.times:
+        a.error("shot needs times in seconds")
+    out = o.out or (Path(".scratch/world") if o.project.startswith("http") else Path(o.project) / ".scratch")
+    video(address(o.project, Take), out) if o.what == "video" else pictures(address(o.project), out, o.times or None)
+
+
+main()

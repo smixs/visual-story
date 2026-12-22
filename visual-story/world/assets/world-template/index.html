@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>World template</title>
+<meta name="description" content="A camera flight through one world, with stops where the speaker talks">
+<meta name="theme-color" content="#DADADA">
+<link rel="icon" href="data:,">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Manrope-700-latin.woff2">
+<style>
+:root{--paper:#DADADA;--ink:#1E1E22;--quiet:#B4B4BA}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;overscroll-behavior:none;font:700 22px/1.3 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block}
+#stage{position:fixed;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .6s cubic-bezier(.23,1,.32,1)}.ready #stage{opacity:1}
+/* First screen: honest percent of downloaded bytes. Draw here a shape that sits exactly where your first frame has it, then the show grows out of the loader */
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility 0s .5s}.ready #wait{opacity:0;visibility:hidden}
+#wait b{font-size:56px;font-variant-numeric:tabular-nums}#wait i{width:200px;height:6px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,0%) 100% no-repeat var(--quiet)}
+/* The show reached a chapter that is still downloading */
+#load{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;padding:8px 16px;border-radius:10px;color:#fff;background:var(--ink);opacity:0;visibility:hidden;transition:opacity .25s cubic-bezier(.23,1,.32,1),visibility 0s .25s}#load.on{opacity:1;visibility:visible;transition-delay:0s}#load b{font-variant-numeric:tabular-nums}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#turn{display:none}
+@media (orientation:portrait) and (any-pointer:coarse){
+  #stage,#wait,#load{display:none}
+  #turn{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:32px;padding:24px;text-align:center;font-size:32px;line-height:1.1}
+  #turn svg{width:min(50vw,200px);height:auto;overflow:visible}#turn rect{transform-box:fill-box;transform-origin:center;animation:turn 3.4s cubic-bezier(.77,0,.175,1) infinite}
+}
+@keyframes turn{0%,18%{transform:rotate(0)}46%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#turn rect{animation:none;transform:rotate(-90deg)}}
+</style></head>
+<!-- data-first: pictures of the first frame. They download before anything else, keep the list short -->
+<body data-first="cloud hill">
+<div id="stage"></div>
+<div id="wait" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><b>0%</b><i></i></div>
+<div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><b>0%</b></div>
+<div id="turn"><svg viewBox="0 0 200 200" aria-hidden="true"><rect x="52" y="10" width="96" height="180" rx="16" fill="none" stroke="currentColor" stroke-width="8"/></svg><div>Turn your phone sideways</div></div>
+<p id="say" aria-live="polite"></p>
+<script>
+// Plain old script: it must run even where the modules below do not
+var fail=function(){if(!document.body.classList.contains('ready'))document.getElementById('wait').textContent='The show did not start. Reload the page or open it in Chrome or Safari'};
+addEventListener('unhandledrejection',fail);addEventListener('error',function(e){if(e.message)fail()});
+</script>
+<script type="module">
+const FILES = /*FILES*/null/*END*/ || (await import('./js/manifest.js')).FILES;   // build.py puts the list right here
+const boot = window.__boot = { files: FILES, first: document.body.dataset.first.split(' ').filter(Boolean) };
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Downloads a file and reports the growth. A break or 15 seconds of silence means another try */
+const get = async (name, on = () => {}) => {
+  const [url, raw, net] = FILES[name];
+  for (let n = 0; ; n++) {
+    let had = 0, timer; const stop = new AbortController(), alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), 15000); };
+    try {
+      alive(); const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw Error(url + ' ' + r.status);
+      const parts = [], reader = r.body.getReader(); let got = 0;
+      for (;;) { const x = await reader.read(); if (x.done) break; alive(); parts.push(x.value); got += x.value.length; const v = Math.min(1, got / raw) * net; on(v - had); had = v; }
+      clearTimeout(timer); on(net - had);
+      return new Blob(parts, { type: /js$/.test(url) ? 'text/javascript' : r.headers.get('content-type') || '' });
+    } catch (e) { clearTimeout(timer); on(-had); if (n > 5) throw e; await nap(500 * (n + 1)); }
+  }
+};
+// The code and the first pictures travel side by side, not one after another
+const need = [...(FILES.app ? ['app'] : []), ...boot.first], total = need.reduce((s, k) => s + FILES[k][2], 0) || 1, early = {};
+let got = 0, now = 0;
+for (const k of need) early[k] = get(k, (d) => { got += d; });
+boot.get = (k, on) => { const e = early[k]; if (!e) return get(k, on); delete early[k]; return e; };
+const wait = document.getElementById('wait'), pct = wait.querySelector('b');
+(function step() {
+  const done = document.body.classList.contains('ready'), goal = done ? 100 : 96 * got / total;   // the last 4% is building the scene
+  now += (goal - now) * .22; if (goal - now < .4) now = goal;
+  pct.textContent = Math.floor(now) + '%'; wait.setAttribute('aria-valuenow', Math.floor(now)); wait.style.setProperty('--p', now + '%');
+  if (now < 100) requestAnimationFrame(step);
+})();
+if (FILES.app) await import(URL.createObjectURL(await boot.get('app'))); else await import('./js/story.js');
+</script></body></html>
