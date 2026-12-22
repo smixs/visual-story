@@ -17,8 +17,8 @@ class Tab:
         return r.stdout.strip()
 
     def __enter__(self) -> "Tab":
-        self._ab("open", "about:blank")
         try:
+            self._ab("open", "about:blank")
             u = urlparse(self._ab("get", "cdp-url").splitlines()[-1])
             self.s = socket.create_connection((u.hostname, u.port), 30)
             self.s.settimeout(300)
