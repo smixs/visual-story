@@ -53,6 +53,14 @@ uvx --from segno python -I -c "import segno; q=segno.make('https://<live-address
 - **Zero instructional filler:** Show only the QR code and a 1–3 word destination label/domain (e.g., `Live Demo` or `github.com/org/repo`). Never write `"Scan the QR code"`, `"Point your camera"`, or `"Отсканируйте"`.
 - **Mandatory verification:** Run `zbarimg -q <rendered-frame>.png` on a screenshot of the live page and confirm it prints the exact target URL. If `zbarimg` is not installed in the environment, verify the exact URL fed into `segno` and explicitly note in the QA report that pixel-level QR decoding was not executed.
 
+## 4. Link Preview
+
+A story usually meets its audience first as a card in a messenger.
+
+- Make a `1200×630` JPG up to 300 KB from the story's own characters and palette, with a headline of 2 to 5 words. Look at it at `300 px` wide: if the headline cannot be read there, it is too small.
+- Set `og:title`, `og:description`, `og:image` with the full `https://` address and `twitter:card = summary_large_image`. Add `?v=` to the picture address when it changes: messengers keep the old one for days.
+- Do not put a play button, a slide number or a QR code on it.
+
 ---
 
 *Author: Serge Shima ([t.me/aimastersme](https://t.me/aimastersme) · [sergeshima.com](https://sergeshima.com) · [aimasters.me](https://aimasters.me)) · License: CC BY 4.0 — attribution required · Source: [smixs/visual-story](https://github.com/smixs/visual-story)*

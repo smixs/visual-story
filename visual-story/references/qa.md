@@ -1,6 +1,6 @@
 # Verification & Visual QA
 
-A visual story is never "done" by reading HTML/CSS source code. Run all three verification gates in a single batch at the end of each milestone (pilot, batch, and final delivery), fix every defect together, and re-verify.
+A visual story is never "done" by reading HTML/CSS source code. Run the first three gates in a single batch at the end of each milestone (pilot, batch, and final delivery), fix every defect together, and re-verify.
 
 ---
 
@@ -9,7 +9,7 @@ A visual story is never "done" by reading HTML/CSS source code. Run all three ve
 Run the bundled linter on the project directory or slide files:
 
 ```bash
-python3 scripts/story-lint.py --mode <auto|deck|keynote|film|scheme|scroll> <project-dir>
+python3 scripts/story-lint.py --mode <auto|deck|keynote|film|scheme|scroll|world> <project-dir>
 ```
 
 **Must exit `0` (`PASS`).** Fails deterministically on:
@@ -20,7 +20,7 @@ python3 scripts/story-lint.py --mode <auto|deck|keynote|film|scheme|scroll> <pro
 5. `transition: all` in CSS or inline styles.
 6. Colored `border-left` callout stripes (`>= 3px solid`).
 7. Bare standalone KPI/stat numbers without an adjacent noun/unit.
-8. Visible word-count ceiling exceeded for the active mode (`deck <= 28`, `keynote <= 25`, `film <= 85 chars`, `scroll <= 65`, `scheme <= 35`).
+8. Visible word-count ceiling exceeded for the active mode (`deck <= 28`, `keynote <= 25`, `film <= 85 chars`, `scroll <= 65`, `scheme <= 35`, `world <= 25`).
 
 ---
 
@@ -47,6 +47,7 @@ Wire deterministic URL parameters into every deliverable from day one so QA and 
 - **Deck / Keynote:** `?print=1#<slide>` or `#<slide>` (plus `?lite=1` for mobile GPU-safe mode)
 - **System map:** `#<node>` and `?shot=1`
 - **Scroll story:** `?print=1` and scroll-position eval (`window.scrollTo(0, docHeight * p)`)
+- **World flight:** `?stop=2`, `?t=12.5`; `world/scripts/capture.py` and `world/scripts/check.py` do the captures and the checks ([world.md](world.md))
 
 ### Capture Script Pattern
 Serve locally on a free port, capture desktop + mobile + `?print=1` frames, and check console errors in one session:
@@ -101,6 +102,26 @@ Open every contact sheet or key frame visually and verify this checklist:
 - **Tablet:** `768×1024`, `1024×768`
 - **Phone:** `375×667`, `390×844`, `430×932` (portrait) and `667×375`, `844×390` (landscape)
 - **Static / Print:** `?print=1` at `1920×1080` (decks) or full-page print view (scroll stories)
+
+---
+
+## Gate 4: The Whole Video, Watched by a Model (anything that moves)
+
+Frames prove layout. They say nothing about rhythm, weight or a jump between two frames. When the story moves and a model that understands video is available:
+
+1. Record the finished story to MP4 ([video-export.md](video-export.md), or `world/scripts/capture.py video`).
+2. Send the **whole file in one request**. Do not cut it into frames: timing is what you are asking about.
+3. Ask a strict question: *"You are a motion design director. Score idea, choreography, craft, legibility from 1 to 10. List every flaw with its second: jumps, sliding feet, objects hanging in the air, text that leaves too early, anatomy, two things fighting for attention."*
+4. Fix the causes that you can confirm with your own eyes at the named second. Discard the rest: such models also report flaws that are not there.
+
+**Treat the score as a hint and the human as the judge.** The reference world was scored 6 out of 10 three times and accepted by its owner. The list of seconds was worth more than the number.
+
+## Measure Honestly
+
+- Open the page the way the audience will: on a slow network, with an empty cache, on the live address. A fast laptop on localhost hides every loading problem.
+- Test touch with real touch events and clicks with a real mouse. A synthetic event without a pointer type passes or fails for the wrong reason.
+- After publishing, confirm that the live files are the ones you just built, and only then run the checks.
+- When a check has never failed, break something on purpose and see whether it notices.
 
 ## Cleanup Before Delivery
 

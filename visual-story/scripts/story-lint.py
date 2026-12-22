@@ -2,7 +2,7 @@
 """
 Deterministic craft linter for visual-story deliverables (Python 3 stdlib only).
 
-Checks HTML, CSS, JS, TS, and JSON story/deck/film/scheme/scroll files in <0.1s:
+Checks HTML, CSS, JS, TS, and JSON story/deck/film/scheme/scroll/world files in <0.1s:
   1. LINT-HEDGE              - Hedging/caveat words (RU & EN) in visible copy
   2. LINT-TITLE-PERIOD       - Trailing period '.' on display titles
   3. LINT-QR-FILLER          - Redundant instructions near QR codes
@@ -13,7 +13,7 @@ Checks HTML, CSS, JS, TS, and JSON story/deck/film/scheme/scroll files in <0.1s:
   8. LINT-WORD-CEILING       - Visible word/char ceiling per beat by mode
 
 Usage:
-  python3 story-lint.py [--mode auto|deck|keynote|film|scheme|scroll] <path> [<path> ...]
+  python3 story-lint.py [--mode auto|deck|keynote|film|scheme|scroll|world] <path> [<path> ...]
 """
 
 from __future__ import annotations
@@ -107,6 +107,8 @@ def detect_mode(files: list[Path]) -> str:
                 pass
     if "FILM_SCENES" in combined:
         return "film"
+    if "const STOPS" in combined and "CameraPath" in combined:
+        return "world"
     if "const ZONES" in combined and "const STEPS" in combined:
         return "scheme"
     if "data-tr=" in combined:
@@ -261,6 +263,7 @@ def lint_html(path: Path, raw: str, mode: str, violations: list[Violation]) -> N
         "keynote": (r"""<section\b[^>]*class\s*=\s*["'][^"']*\bslide\b[^"']*["'][^>]*>(.*?)</section>""", 25, "slide"),
         "scroll": (r"""<(?:section|article|div)\b[^>]*class\s*=\s*["'][^"']*\b(?:step|scroll-step|beat)\b[^"']*["'][^>]*>(.*?)</(?:section|article|div)>""", 65, "scroll step"),
         "scheme": (r"""<div\b[^>]*class\s*=\s*["'][^"']*\b(?:node|tile)\b[^"']*["'][^>]*>(.*?)</div>""", 35, "map node"),
+        "world": (r"""(?!)""", 25, "stop"),  # the text of a world lives in STOPS, not in HTML
         "film": (r"""<(?:div|p|span)\b[^>]*class\s*=\s*["'][^"']*\bcaption\b[^"']*["'][^>]*>(.*?)</(?:div|p|span)>""", 85, "caption"),
     }
     pat, limit, label = beat_selectors[mode]
@@ -462,6 +465,34 @@ def lint_js_slides(path: Path, raw: str, mode: str, violations: list[Violation])
                 )
 
 
+    # 4) World stops: const STOPS = [{ t, title, text }], plus words typed straight into the scene
+    if mode == "world":
+        for idx, (offset, block) in enumerate(extract_js_array_blocks(raw, "STOPS"), 1):
+            loc = f"stop#{idx}(L{line_of_offset(raw, offset)})"
+            visible = re.sub(r"""\b(?:chapter|notes)\s*:\s*(['"`])(?:\\.|(?!\1).)*\1\s*,?""", "", block, flags=re.DOTALL)
+            texts = [strip_html(s) for s in extract_string_literals(visible)]
+            for t in texts:
+                check_title_period(path, loc, t, violations)
+            joined = " ".join(texts)
+            check_text_common(path, loc, joined, violations)
+            wc = count_words(joined)
+            if wc > 25:
+                violations.append(
+                    Violation(
+                        path,
+                        loc,
+                        "LINT-WORD-CEILING",
+                        f"Stop has {wc} visible words (ceiling for 'world' mode is 25)",
+                        "The speaker says the rest. Split the thought into two stops or move prose into 'notes'.",
+                    )
+                )
+        for m in re.finditer(r"new Words\(([^;]*?)\)", raw):
+            for t in extract_string_literals(m.group(1).split("{")[0]):
+                loc = f"L{line_of_offset(raw, m.start())}"
+                check_title_period(path, loc, t, violations)
+                check_text_common(path, loc, t, violations)
+
+
 def lint_json(path: Path, raw: str, mode: str, violations: list[Violation]) -> None:
     try:
         data = json.loads(raw)
@@ -470,7 +501,7 @@ def lint_json(path: Path, raw: str, mode: str, violations: list[Violation]) -> N
     items = data if isinstance(data, list) else data.get("slides") or data.get("steps") or []
     if not isinstance(items, list):
         return
-    limit = {"deck": 28, "keynote": 25, "scroll": 65, "scheme": 35, "film": 85}.get(mode, 28)
+    limit = {"deck": 28, "keynote": 25, "scroll": 65, "scheme": 35, "film": 85, "world": 25}.get(mode, 28)
     for idx, item in enumerate(items, 1):
         if not isinstance(item, dict):
             continue
@@ -526,7 +557,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Deterministic visual-story craft linter")
     parser.add_argument(
         "--mode",
-        choices=("auto", "deck", "keynote", "film", "scheme", "scroll"),
+        choices=("auto", "deck", "keynote", "film", "scheme", "scroll", "world"),
         default="auto",
         help="Format mode controlling word/char ceilings (default: auto)",
     )

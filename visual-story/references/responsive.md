@@ -36,7 +36,7 @@ Mirror the exact predicates in CSS (`@media (max-width: 760px) and (orientation:
 ### Native Touch Polish
 - `#app { height: 100dvh }` (or `100svh` for sticky scroll stages) so the iOS address bar never eats bottom controls.
 - `touch-action: manipulation` + `-webkit-tap-highlight-color: transparent` on buttons; `touch-action: none` on interactive canvases.
-- Zero gesture hints or "rotate your phone" banners; show keyboard shortcut hints only when `matchMedia('(pointer: fine)').matches`.
+- Zero gesture hints or "rotate your phone" banners in formats that have a portrait layout. The exception is a [world flight](world.md): its frame is wide by nature, so an upright phone shows one screen with a turning phone and the story waits. The exact condition is `(orientation: portrait) and (any-pointer: coarse)`, which leaves narrow desktop windows alone; show keyboard shortcut hints only when `matchMedia('(pointer: fine)').matches`.
 
 ---
 

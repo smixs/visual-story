@@ -9,6 +9,8 @@ Because motion films are pure functions of time ([motion-film.md](motion-film.md
 - **Zero nondeterminism:** Never use `Math.random()` or `Date.now()` inside a frame; seed grain, scatter, and shake from `floor(t * 24)` so neighboring frames never flicker.
 - **Strict doctype & relative scale:** Start with `<!doctype html>` and derive typography from `--u: calc(min(100vw, 100vh) / 1080)` so one build exports cleanly to `16:9`, `9:16`, `1:1`, and `4:5`.
 
+A [world flight](world.md) has its own recorder: `python3 world/scripts/capture.py video <project>` encodes inside the browser, 23 seconds of 1080p60 in about 12 seconds.
+
 ## 2. Frame-Exact Capture with `agent-browser`
 
 Capture 4–6 representative keyframes first and review them visually before running a full render.

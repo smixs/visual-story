@@ -38,7 +38,7 @@ Before writing image tags or generating assets, resolve which raster capability 
 
 ---
 
-## 3. Four Canonical Hybrid Composition Patterns
+## 3. Five Canonical Hybrid Composition Patterns
 
 ### Pattern 1: RGBA Cutout Actors Inside SVG/GSAP Scenes
 Place transparent RGBA raster characters or physical objects on top of crisp SVG vector tracks, grids, or metric callouts, and animate them procedurally.
@@ -122,6 +122,28 @@ For complex conceptual pipelines (> 5 interacting stages) where a hand-crafted p
   2. Specify the direction of **every arrow explicitly in words** inside the prompt (e.g., `"top row arrows point RIGHT; bottom return arrow points LEFT from Critic to Builder"`).
   3. Mount at full slide size with `object-fit: contain` and place **ZERO overlapping HTML text** on top (hide the HTML slide title with `.visually-hidden` so screen readers still announce it).
 - **Why:** Layering HTML text over a full-bleed illustrated poster creates collision bugs across aspect ratios, while tiny rasterized text blurs on projectors.
+
+### Pattern 5: Character on Joints (Puppet From Generated Layers)
+When a drawn character has to wave, nod, point or walk, split it into layers and turn each layer around its own joint. Bending one flat picture stretches whatever lies next to the moving part: hair follows the arm, the face slides.
+
+1. **Get layers that share one canvas.** Use an image model that returns registered layers (Nano Banana 3 does, with layer decomposition switched on, at 2K, from a source on a flat even background). Without such a model, make one edit per part on the same canvas.
+   Prompt skeleton:
+   ```text
+   Decompose this character illustration into N separate full-canvas registered layers for puppet animation, keeping every element at its EXACT original pixel coordinates and scale:
+   Layer 1: flat plain background with the character removed;
+   Layer 2: transparent PNG of ONLY the torso, that is <list every item>, with the areas hidden behind the hair and the raised arm fully restored;
+   Layer 3: transparent PNG of ONLY the head, that is <face, ear, neck, all of the hair>, with the hair hidden behind the hand fully restored;
+   Layer 4: ONLY the sleeve, empty, without the hand; Layer 5: ONLY the hand, with the wrist hidden inside the cuff restored as a longer forearm.
+   Keep the line art, colours and proportions identical to the source. Zero outline, zero glow, zero shadow. Change nothing else.
+   ```
+2. **Name every item of every part and ask to restore what is hidden.** The hidden piece is exactly what becomes visible when the joint turns.
+3. **Cut and assemble:** `python3 world/scripts/cut-layers.py spec.json <layers> <project>` trims the layers, fills the colour under soft edges (no dark rim) and writes parts with their joints. A spec example is inside the script.
+4. **Closed eyes** are one more layer over the open ones, shown for about 0.13 s every few seconds.
+5. **Test the extremes.** Turn every joint as far as the scene will, both ways, and look for gaps, for a forearm below its sleeve, for a neck that comes off. Cover a joint with the part in front of it.
+6. **Move with delay:** upper arm, then hand, 0.8 of a radian later; the head answers at half the speed. Loose ends (hair, cloth) ripple on their own while the face stays still.
+
+- **Key point:** a cut-off waist or shoulder needs a reason in the world: a cloud, a counter, the edge of a boat.
+- **Why:** joints keep every part rigid, so the drawing stays the artist's drawing, and motion comes from timing instead of distortion.
 
 ---
 

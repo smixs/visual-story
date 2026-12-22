@@ -2,13 +2,14 @@
 name: visual-story
 license: CC-BY-4.0 (attribution required — Serge Shima, github.com/smixs/visual-story)
 description: >
-  Visual storytelling skill for building interactive and animated web narratives across five formats:
-  procedural motion explainer films on a shared camera canvas, interactive system maps with semantic zoom,
-  animated pitch decks with transitions and raster PDFs, live hall keynote decks, and scroll-driven
-  narrative pages (scrollytelling) combining hybrid raster cutouts, SVG/GSAP motion, and raster loops.
+  Visual storytelling skill for interactive and animated web narratives in six formats: motion
+  explainer films on a shared canvas, interactive system maps with semantic zoom, animated pitch decks,
+  live keynote decks, scroll-driven pages (scrollytelling), and 3D world flights where a camera travels
+  through one illustrated world and rests at stops for the speaker.
   Use when the user asks for a pitch deck, keynote or webinar slides, an animated walkthrough of a system
-  or process, a visual explainer, an interactive architecture story, a scrollytelling page, mobile layouts
-  for a canvas, or frame-exact MP4 export — even if they do not explicitly say "visual story" or "motion".
+  or process, a visual explainer, an interactive architecture story, a scrollytelling page, a journey
+  "not like slides", a camera flying through a world, a character that moves, or frame-exact MP4 export,
+  even if they do not explicitly say "visual story" or "motion".
   Do NOT use for standalone static image prompts (use image), AI video model text prompts (use video),
   raw ad campaign ideation without a visual deliverable (use creative-director), or a single utilitarian
   diagram without narrative (use diagram-design).
@@ -26,7 +27,7 @@ The body of this `SKILL.md` is intentionally thin so you cannot improvise a deli
 - **AI video generator prompt** (Seedance, Kling, Veo, Sora text-to-video / image-to-video): use `video`.
 - **Raw campaign ideation or ad script without a visual web artifact**: use `creative-director`.
 - **Single static utilitarian diagram without story pacing or interaction**: use `diagram-design`.
-- **Any visual narrative in the browser** (motion film, interactive system map, animated pitch deck, live stage keynote, or scroll-driven story): continue below.
+- **Any visual narrative in the browser** (motion film, interactive system map, animated pitch deck, live stage keynote, scroll-driven story, or 3D world flight): continue below.
 
 ---
 
@@ -55,23 +56,25 @@ Pick the runbook that matches how the audience experiences the story:
 - **Animated pitch deck / commercial story deck** (1920×1080 stage, GSAP timelines, wipe/drop/iris transitions, static raster PDF) → [deck.md](references/deck.md)
 - **Live stage / webinar projector deck** (high-contrast hall typography, vertical 3:4 art, full-slide infographics, starter engine in `keynote/`) → [keynote.md](references/keynote.md)
 - **Scroll-driven narrative page (scrollytelling)** (scroll-linked timeline, 4+ alternating spatial pacing patterns, static-frame survivability, dense-GOP scrub video) → [scroll-story.md](references/scroll-story.md)
+- **3D world flight** (one world instead of slides, camera route with stops for the speaker, puppets on joints, loading on the way, engine and checks in `world/`) → [world.md](references/world.md)
 
 ### Step 4 — Task-shaped runbooks (load every file that applies)
 
 - **Visual direction, Style Roulette & Comp-Led Pipeline** (cryptographic `scripts/style-roulette.py` 3-axis default + `--deep` 5-axis lock, 1–3 reference DNA extraction, and `Style Image -> Layout Comp Image -> Code` workflow; mandatory whenever no existing brand style is supplied) → [style-synthesis.md](references/style-synthesis.md)
-- **Hybrid raster + vector + procedural motion + raster loops** (3-tier raster auto-resolver, 5-slot color-locked prompt template, RGBA cutout actors, 3–6 layer parallax, looping WebP/GIF/sprite nodes, full-slide poster infographics) → [hybrid-media.md](references/hybrid-media.md)
+- **Hybrid raster + vector + procedural motion + raster loops** (3-tier raster auto-resolver, 5-slot color-locked prompt template, RGBA cutout actors, 3–6 layer parallax, looping WebP/GIF/sprite nodes, full-slide poster infographics, characters cut into layers and moved at the joints) → [hybrid-media.md](references/hybrid-media.md)
 - **Mobile & Safari GPU safety** (3-layout responsive architecture + iPhone Safari 3× DPR GPU crash protection) → [responsive.md](references/responsive.md)
 - **MP4 / dense-GOP video capture** (frame-exact headless rendering, `-g 1` / `-g 6` scrubbable encoding, sound, animated WebP loops) → [video-export.md](references/video-export.md)
-- **Static hosting & cache-busted deployment** (Cloudflare Pages, custom subdomains, `?v=` cache-busting, crisp scannable QR codes) → [publish.md](references/publish.md)
+- **Static hosting & cache-busted deployment** (Cloudflare Pages, custom subdomains, `?v=` cache-busting, crisp scannable QR codes, link previews) → [publish.md](references/publish.md)
 - **Concrete gold-standard recipes** (reference skeletons and reusable patterns) → [examples.md](references/examples.md)
 
 ### Step 5 — Mandatory verification before delivery → [qa.md](references/qa.md)
 
-Never report "done" by reading code alone. Run all three gates in batch before delivery:
+Never report "done" by reading code alone. Run the gates in batch before delivery:
 
-1. `python3 scripts/story-lint.py --mode <auto|deck|keynote|film|scheme|scroll> <target>` — zero violations.
+1. `python3 scripts/story-lint.py --mode <auto|deck|keynote|film|scheme|scroll|world> <target>` — zero violations.
 2. `python3 scripts/pack-assets.py <assets-dir> [--expect-alpha]` — true alpha verified, GPU megapixel budget checked, WebP packed.
-3. Headless `agent-browser` frame capture across desktop, mobile, and `?print=1`, reviewed visually on contact sheets with zero console errors.
+3. Headless `agent-browser` frame capture across desktop, mobile, and `?print=1`, reviewed visually on contact sheets with zero console errors. A world flight has its own `world/scripts/check.py` and `capture.py`.
+4. For anything that moves: the whole MP4 watched by a model that understands video, as a hint for the human who decides.
 
 ---
 
