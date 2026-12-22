@@ -8,7 +8,7 @@ Craft rules distilled from real productions across films, maps, pitch decks, liv
 - **Key point:** Show the live frame or preview early so the human can react immediately. Only proceed autonomously to final delivery when the user explicitly asks for end-to-end unattended completion (e.g., "finish everything and deploy without stopping").
 - **Why:** Creative direction is an iterative loop with the human. A style mismatch caught on slide 1 takes two minutes to fix; caught on slide 14, it forces a full rewrite and wastes tokens.
 - **Batches after pilot approval:** Build remaining beats in batches of 2–3, checking frames visually before moving on.
-- **Data hygiene:** Use fictional names, messages, and sums for public examples; pull real product metrics exclusively from sources the user explicitly provided. Never fabricate metrics.
+- **Data hygiene:** Use fictional names, messages, and sums for public examples; pull real product metrics exclusively from sources the user explicitly provided. Never fabricate metrics. Facts of general knowledge (months, percents, history) need a named source in a note next to the script, and the owner confirms them.
 
 ---
 

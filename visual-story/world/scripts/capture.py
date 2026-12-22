@@ -3,6 +3,7 @@
 
   python3 capture.py stops <project> [--out folder]            a PNG of every stop and one sheet with all of them
   python3 capture.py shot <project> 3.2 5 7.75 [--out folder]  PNG of any moments
+  python3 capture.py life <project> 2 [--out folder]           stop number 2 over 45 seconds of talking: does anything drift over the words?
   python3 capture.py video <project> [--out folder]            world.mp4, 1920x1080, 60 frames per second (needs ffmpeg)
 """
 import argparse, base64, http.server, shutil, subprocess, sys, time
@@ -44,22 +45,26 @@ SHEET = """(() => { const n = %d, s = document.createElement('canvas'), W = 648,
   window.__sheet = (i) => (i === undefined ? s.toDataURL('image/jpeg', .9) : x.drawImage(document.querySelector('canvas'), 8 + (i %% 3) * W, 8 + Math.floor(i / 3) * H, 640, 360)); return 1; })()"""
 
 
-def pictures(url: str, out: Path, times: list[float] | None) -> None:
+def pictures(url: str, out: Path, times: list[float] | None, life: bool = False) -> None:
     out.mkdir(parents=True, exist_ok=True)
     made = []
     with Tab("world-shot") as t:
         t.size(1600, 900)
         t.open(url + "?cap=1&dpr=1")
-        times_or_stops = times or t.ev("__world.stops")
-        t.ev(SHEET % len(times_or_stops))
-        for i, T in enumerate(times_or_stops):
-            b = t.ev(f"(__world.draw({T}, {T} + 3), __sheet({i}), document.querySelector('canvas').toDataURL('image/png'))")
-            p = out / (f"{T:07.2f}.png" if times else f"stop-{i:02d}.png")
+        shots = [(T, T + 3) for T in times or t.ev("__world.stops")]
+        if life:
+            stop = t.ev(f"__world.stops[{int(times[0])}]")
+            shots = [(stop, stop + 3 + 5.6 * i) for i in range(9)]
+        t.ev(SHEET % len(shots))
+        for i, (T, A) in enumerate(shots):
+            b = t.ev(f"(__world.draw({T}, {A}), __sheet({i}), document.querySelector('canvas').toDataURL('image/png'))")
+            p = out / (f"life-{i}.png" if life else f"{T:07.2f}.png" if times else f"stop-{i:02d}.png")
             p.write_bytes(base64.b64decode(b.split(",")[1]))
             made.append(p)
         if len(made) > 1:
-            (out / "sheet.jpg").write_bytes(base64.b64decode(t.ev("__sheet()").split(",")[1]))
-            made.append(out / "sheet.jpg")
+            sheet = out / ("life.jpg" if life else "sheet.jpg")
+            sheet.write_bytes(base64.b64decode(t.ev("__sheet()").split(",")[1]))
+            made.append(sheet)
         if t.log:
             print("console:", "; ".join(dict.fromkeys(t.log)))
     print("\n".join(map(str, made)))
@@ -93,15 +98,17 @@ def video(url: str, out: Path) -> None:
 
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("what", choices=("stops", "shot", "video"))
+    a.add_argument("what", choices=("stops", "shot", "life", "video"))
     a.add_argument("project")
     a.add_argument("times", nargs="*", type=float)
     a.add_argument("--out", type=Path)
     o = a.parse_args()
     if o.what == "shot" and not o.times:
         a.error("shot needs times in seconds")
+    if o.what == "life" and len(o.times) != 1:
+        a.error("life needs the number of one stop, counting from 0")
     out = o.out or (Path(".scratch/world") if o.project.startswith("http") else Path(o.project) / ".scratch")
-    video(address(o.project, Take), out) if o.what == "video" else pictures(address(o.project), out, o.times or None)
+    video(address(o.project, Take), out) if o.what == "video" else pictures(address(o.project), out, o.times or None, o.what == "life")
 
 
 main()

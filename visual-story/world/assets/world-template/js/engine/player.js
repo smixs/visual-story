@@ -39,7 +39,7 @@ export async function play({ LOOK, STOPS, CHAPTERS, build }) {
   let T = +Q.get('t') || 0, idx = Math.max(0, STOPS.findIndex((s) => s.t >= T - .01));
   if (Q.has('stop')) { idx = clamp(+Q.get('stop'), 0, LAST); T = at(idx); }
   let A = +Q.get('a') || T + 3, target = T, rate = 1, held = false, jump = null, auto = Q.has('auto'), dwell = 0;
-  const say = () => { $('say').textContent = STOPS[idx].title || ''; };
+  const say = () => { $('say').textContent = [STOPS[idx].title, STOPS[idx].text].flat().filter(Boolean).join(' '); };
   const cut = () => $('stage').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
   function go(i) {
     i = clamp(i, 0, LAST); if (i === idx && T === target) return;

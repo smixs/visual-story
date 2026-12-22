@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Checks a world by machine: what the eye misses on a fast laptop and the audience sees on stage.
 
-  python3 check.py <project folder, dist folder or address> [--only same,rest,motion,load,touch] [--allow 41.5,109.6]
+  python3 check.py <project folder, dist folder or address> [--only same,rest,motion,speed,load,touch] [--allow 41.5,109.6]
 
   same     one story time always gives one picture, whatever was shown before
   rest     at every stop the objects have already landed: nothing hangs in mid-air while the speaker talks
   motion   no frame jumps: every step is compared with its neighbours. Intended hits go to --allow
+  speed    how long one frame takes to draw at 1600x900: a heavy scene stutters on a weaker laptop
   load     time to the first frame on a normal, a slow and a very slow network
   touch    a phone: asks to be turned, right half forward, left half back, a swipe does nothing
 Console errors and camera warnings fail the run as well.
@@ -25,6 +26,23 @@ def line(ok: bool, name: str, text: str = "") -> None:
     print(("ok    " if ok else "FAIL  ") + name + (": " + text if text else ""), flush=True)
     if not ok:
         bad.append(name)
+
+
+def skip(name: str, why: str) -> None:
+    print(f"skip  {name}: {why}", flush=True)
+
+
+def speed(url: str) -> None:
+    with Tab("world-speed") as t:
+        t.size(1600, 900)
+        t.open(url + "?cap=1&dpr=1.6")
+        gpu, ms = t.ev("""(() => { const g = document.querySelector('canvas').getContext('webgl2'), i = g.getExtension('WEBGL_debug_renderer_info'), p = new Uint8Array(4), E = Math.max(...__world.stops), ms = [];
+          for (let n = 0; n < 60; n++) { const a = performance.now(); __world.draw(E * n / 59, 5 + n); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); if (n > 5) ms.push(performance.now() - a); }
+          return [i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : 'unknown', ms.sort((a, b) => a - b)]; })()""")
+        if any(w in gpu.lower() for w in ("swiftshader", "llvmpipe", "software")):
+            return skip("speed", f"no graphics card here ({gpu}), the numbers would mean nothing")
+        slow = ms[int(len(ms) * .9)]
+        line(slow < 12, "speed", f"usual frame {ms[len(ms) // 2]:.1f} ms, slow frame {slow:.1f} ms of 16.7 available, on {gpu}")
 
 
 def same(t: Tab, end: float) -> None:
@@ -97,6 +115,8 @@ def touch(url: str) -> None:
         s = state()
         line(not s["turn"] and s["w"] == 844, "touch, sideways the show takes the whole screen", f"{s['w']} of 844")
         arrive(t)
+        if t.ev("__world.stops.length") < 2:
+            return skip("touch, forward and back", "one stop, nowhere to go")
         line(tap(700)["idx"] == 1, "touch, right half goes forward")
         line(tap(100)["idx"] == 0, "touch, left half goes back")
         line(tap(700, 560)["idx"] == 0, "touch, a swipe is not a tap")
@@ -105,7 +125,7 @@ def touch(url: str) -> None:
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("where")
-    a.add_argument("--only", default="same,rest,motion,load,touch")
+    a.add_argument("--only", default="same,rest,motion,speed,load,touch")
     a.add_argument("--allow", default="")
     o = a.parse_args()
     url, only = address(o.where), o.only.split(",")
@@ -117,11 +137,14 @@ def main() -> None:
             end = t.ev("Math.max(...__world.stops)")
             if "same" in only:
                 same(t, end)
+            one = not end
             if "rest" in only:
-                rest(t)
+                skip("rest", "one stop, no flights yet") if one else rest(t)
             if "motion" in only:
-                motion(t, end, [float(x) for x in o.allow.split(",") if x])
+                skip("motion", "one stop, no flights yet") if one else motion(t, end, [float(x) for x in o.allow.split(",") if x])
             line(not t.log, "console", "; ".join(dict.fromkeys(t.log)) or "clean")
+    if "speed" in only:
+        speed(url)
     if "load" in only:
         load(url)
     if "touch" in only:

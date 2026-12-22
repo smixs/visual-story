@@ -14,11 +14,12 @@ export const LOOK = {
     ['Manrope', '500', 'fonts/Manrope-500-latin.woff2', 'U+0-3FF, U+2000-22FF'], ['Manrope', '500', 'fonts/Manrope-500-cyrillic.woff2', 'U+400-52F, U+2116']],
 };
 
-// Where the camera waits for the speaker. All visible text is here, so it can be read, checked and translated in one place
+// Where the camera waits for the speaker. All visible text is here and only here, so it can be read, checked and translated in one place.
+// A list instead of a string sets the line breaks
 export const STOPS = [
   { t: 0, chapter: 'Open', title: 'One world', text: 'Three stops, one camera' },
-  { t: 8, chapter: 'Guide', title: 'A guide on joints', text: 'Every part turns on its own' },
-  { t: 14.5, chapter: 'Out', title: 'The world was a picture', text: 'No cut in between' },
+  { t: 8, chapter: 'Guide', title: ['A guide', 'on joints'], text: 'Every part turns on its own' },
+  { t: 14.5, chapter: 'Out', title: ['The world', 'was a picture'], text: 'No cut in between' },
 ];
 
 // Pictures of the first frame are named in index.html (data-first). from, to: when the chapter is on screen. warm: frames to draw in advance
@@ -54,8 +55,8 @@ function build({ renderer, scene, camera, view, render, addCamera }) {
   const [a, b, c] = STOPS, quiet = { weight: 500, color: '#5A5A63' };
   const add = (w, to = scene) => { to.add(w.g); return w; };
   const t1 = add(new Words(a.title, 1.5, { at: [0, 4.95, 0], align: 'center' })), s1 = add(new Words(a.text, .52, { at: [0, 4.02, 0], align: 'center', ...quiet }));
-  const t2 = add(new Words(['A guide', 'on joints'], .78, { at: [.55, 4.05, -47] })), s2 = add(new Words(b.text, .3, { at: [.57, 2.65, -47], ...quiet }));
-  const t3 = add(new Words(['The world', 'was a picture'], .62, { at: [2.35, 1.2, 0] }), room), s3 = add(new Words(c.text, .27, { at: [2.37, .05, 0], ...quiet }), room);
+  const t2 = add(new Words(b.title, .78, { at: [.55, 4.05, -47] })), s2 = add(new Words(b.text, .3, { at: [.57, 2.65, -47], ...quiet }));
+  const t3 = add(new Words(c.title, .62, { at: [2.35, 1.2, 0] }), room), s3 = add(new Words(c.text, .27, { at: [2.37, .05, 0], ...quiet }), room);
 
   // Called for every frame. Compute everything from T (story) and A (breathing), remember nothing between calls
   return function draw(T, A) {

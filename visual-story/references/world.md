@@ -6,15 +6,23 @@ Live reference: [cgrowth.majento.ai](https://cgrowth.majento.ai) (18 stops, 136 
 
 **Choose it** for a talk, an opening, a launch or a brand story where being remembered matters more than density. **Choose [deck.md](deck.md)** when people will read it without a speaker, want a PDF, or will edit the text themselves. A world is far more work than a deck (pictures, choreography, loading), so say this to the user before starting.
 
+**Order of work:** questions to the owner, route table, style picture and layout comp ([style-synthesis.md](style-synthesis.md)), live first frame, one scene in motion, the whole route. If the owner is away, choose a thesis yourself, write down what you decided and which three questions are waiting for them, and go on to the first frame.
+
+**What does not apply to a world:** GSAP and SVG recipes, `:root` tokens beyond the palette, `?print=1`, slide unmounting for iPhone. From the first two runbooks take the thesis, the feeling curve, the owner's words, the type hierarchy and the bans.
+
 ## 1. The idea before the code
 
 1. **Find one material that can become everything.** Name at least three different things in this story that the same material turns into. In the reference paper folds: an agent is a paper bird, a skill is a sheet with text, a hundred agents are a flock.
    **Why:** if the material is only a backdrop, the result is a slide deck with a wallpaper. When it changes shape, the metaphor carries the argument.
+   **The material comes from the story, everything else from the style roulette:** palette, second medium, rhythm. Roll again when the result fights the material or repeats the reference; two rolls may be combined.
 2. **Make the route the argument.** One place, one claim. The flight between two places must show how the claims are related: from one to many, from inside to outside, from storm to calm.
 3. **Fill in the route table and show it to the user before drawing anything:**
 
-   | Stop | Claim on screen | Place | What changes on the way here | What the speaker says |
-   |---|---|---|---|---|
+   | Stop | Claim on screen | Place | What changes on the way here | What the speaker says | Flight, s | Speech, s | Feeling, 1 to 10 |
+   |---|---|---|---|---|---|---|---|
+
+   The engine counts only flights, the audience counts everything. Speech takes about 2 to 2.2 words per second. One minute is 5 or 6 stops, half of it flight, half speech.
+   Numbers that the owner did not give need a source: keep a small table next to the route, and mark what the owner should confirm.
 
 4. **Design the first and the last frame first.** The first one hangs on the screen while people gather, so it works as a poster. The last one stays through the questions, so it holds the conclusion and at most one QR code.
 5. **Give the world one signature object with real geometry** that opens, folds, breaks or pours. Everything else may be flat cards.
@@ -37,14 +45,14 @@ If the user asked for the finished thing without stops, go through the same thre
 ## 3. Start from the engine
 
 ```bash
-cp -R <skill>/world/assets/world-template <project>
+mkdir -p <project> && cp -R <skill>/world/assets/world-template/. <project>/
 python3 <skill>/world/scripts/build.py <project>            # file list for the loader, repeat after every change in img/
 python3 -m http.server 8765 --bind 127.0.0.1 --directory <project>
 ```
 
 You get a grey scene with three stops that uses every part once. Replace the scene, keep the folder `js/engine/`. All of your story lives in:
 
-- `js/story.js`: palette and fonts (`LOOK`), stops with all visible text (`STOPS`), chapters for loading (`CHAPTERS`), the scene and `draw(T, A)`.
+- `js/story.js`: palette and fonts (`LOOK`), stops with all visible text (`STOPS`, a list in `title` sets the line breaks), chapters for loading (`CHAPTERS`), the scene and `draw(T, A)`.
 - `index.html`: page title, first-screen pictures (`data-first`), the loader, the words about turning the phone.
 
 **The one law: `draw(T, A)` computes the whole frame from two numbers and remembers nothing.** `T` is the story time and stands still at a stop. `A` is the ambient time and never stops: breathing, wind, blinking.
@@ -54,12 +62,14 @@ You get a grey scene with three stops that uses every part once. Replace the sce
 |---|---|
 | `shot(from, to, eyePoints, lookPoints, { fov, roll })`, `new CameraPath(shots, STOPS)` | The route. Warns in the console when shots do not meet or a stop falls inside a flight |
 | `card(name, width, { at, near, foot, sway, flip, tint })` | A cut-out picture from `img/`. `near` dissolves it before it hits the lens, `foot` softens the lower edge |
-| `solid(geometry, color)` | Any three.js geometry with the same light and haze, also inside an `InstancedMesh` |
-| `Sky`, `ground`, `contact`, `AIR` | Sky with a sun, floor, contact shadow, shared haze |
-| `new Words(lines, size, { at, align, reveal })`, `.show(T, from, until)` | Text inside the world. Write your own `reveal` so that words arrive the way this world moves |
+| `solid(geometry, color, { map, scale })`, `solidMaterial(...)` | Any three.js geometry with the same light and haze. `map` covers it with a seamless picture of your material, without unwrapping. The material alone goes to an `InstancedMesh` for crowds |
+| `path.place(T, x, y, distance)` | From the comp to the world: the point seen at the share (x, y) of the frame at the moment `T` |
+| `Sky`, `ground`, `contact` | Sky with a sun, floor, contact shadow. Drawing order is written in `kit.js` above `Sky` |
+| `new Words(lines, size, { at, align, reveal })`, `.show(T, from, until)` | Text inside the world. Write your own `reveal` so that words arrive the way this world moves. `facing: [eye, look]` keeps long lines straight when the camera looks up |
 | `new Puppet(RIGS.name, width, at)` | A character on joints, see [hybrid-media.md](hybrid-media.md), Pattern 5 |
 | `track([[time, { name: value }], ...])` | Slow changes of light, colour, weather |
 | `Seam` | A change of worlds without a cut, section 7 |
+| `AIR`, `AIR_GLSL`, `cardMaterial`, `canvasTexture` | For your own shaders and drawn pictures: they get the same haze and mix with the rest. `card()` takes a `canvasTexture` too |
 | `ramp`, `pulse`, `ease`, `rnd` | Time helpers. Use `rnd(i)` instead of `Math.random()`, otherwise frames flicker |
 
 Address options for work: `?stop=2`, `?t=12.5`, `?auto` (plays by itself). Keys: arrows, Space and a clicker's Page keys; digits for stops marked `chapter`; `F` full screen; `A` autoplay; `Home` start.
@@ -67,7 +77,10 @@ Address options for work: `?stop=2`, `?t=12.5`, `?auto` (plays by itself). Keys:
 ## 4. Pictures
 
 - Lock one style picture, then generate every element with it as the reference, on a transparent background, in **front view at eye level, without a floor or a cast shadow**. A picture with its own perspective falls out of the world as soon as the camera moves. Prompts and alpha checks: [hybrid-media.md](hybrid-media.md).
-- Ask for small things as one sheet (four trees, four clouds) and cut it: they share line weight and light, and cost one generation.
+- Ask for small things as one sheet (four trees, four clouds) and cut it: they share line weight and light, and cost one generation. `cut-sheet.py <sheet.png> <project>/img <width> name1 name2` cuts, cleans the edges and makes the body fully solid.
+- Keep sources in `<project>/raw/` (style picture, comp, sheets) and finished pictures in `<project>/img/`: the engine reads only `img/`. For single cut-outs: `pack-assets.py raw/<file> --out <project>/img --expect-alpha`.
+- A flat card can have thickness: five or six copies of it, each a hair behind the previous one and darker, look like cut steel or cardboard from the side.
+- When the generator refuses a harmless picture, describe the object in plainer words: anatomy-like terms for a fruit or a shell trip its filter.
 - Save each picture at the size it reaches on screen, not at the size it was generated. Pixels needed across: `width / (2 * distance * tan(fov / 2)) * frameHeight * 1.6`, with the nearest distance the camera gets to it. In the reference this step alone cut 6 MB to 2.4 MB with no visible loss.
 - Make the haze the colour of the sky at the horizon. Haze and contact shadows are what turn separate cut-outs into one place.
 - **No image generator?** Build the world from `solid` geometry, light and words. A strict world of simple shapes looks better than placeholders waiting for pictures.
@@ -84,6 +97,7 @@ Address options for work: `?stop=2`, `?t=12.5`, `?auto` (plays by itself). Keys:
 
 - **Everything lands before the stop.** An object frozen in mid-air for two minutes of talking looks like a broken show. `check.py` tests this.
 - At a stop the world stays alive through `A`: breathing, wind, a blink, one small habit of the main character. Nothing large moves while the speaker talks.
+- Look at a stop over time: `capture.py life <project> <stop>` shows 45 seconds of it. Things that sway may drift over the headline half a minute later.
 - Weight comes from delay: the tip follows the root, the head follows the body, the hand follows the arm. Before a jump there is a crouch, after a landing a squash.
 - Check anatomy in every pose. Where does it look, what holds it, what pulls it down? A hanging bird has its beak and eyes down.
 - Crowds need difference: shift phase, size and speed with `rnd(i)`. Identical timing reads as a pattern, not as life.
@@ -102,7 +116,8 @@ The last frame of world A becomes a picture on an object of world B: a screen, a
 - `data-first` names only what the first frame shows. Everything else goes to `CHAPTERS` and downloads while the speaker talks.
 - `from` and `to` say when a chapter is on screen, with a margin of a second. If the speaker gets there first, the show waits, displays the percent and continues by itself.
 - `warm` lists one or two moments per chapter that are drawn in advance, so the first real flight does not stutter on shader compilation.
-- Draw in the loader a shape that stands exactly where the first frame has it. The show then grows out of the loader.
+- Draw in the loader a shape that stands exactly where the first frame has it. The show then grows out of the loader. The formula for its place is in the CSS of `index.html`, next to `--h`.
+- Put into `LOOK.fonts` only the weights you use: the first frame waits for all of them. A small file for your alphabet: `uvx --from fonttools --with brotli pyftsubset Font.ttf --unicodes=U+20-7E,U+400-45F,U+2013-201E --flavor=woff2`.
 
 ## 9. Checks and delivery
 
@@ -110,11 +125,11 @@ The last frame of world A becomes a picture on an object of world B: a screen, a
 python3 <skill>/scripts/story-lint.py --mode world <project>
 python3 <skill>/world/scripts/build.py <project> --dist       # dist/ is what you publish
 python3 <skill>/world/scripts/capture.py stops <project>      # every stop as a picture, plus one sheet: open and look
-python3 <skill>/world/scripts/check.py <project>/dist         # same, rest, motion, load, touch; --only runs a part
+python3 <skill>/world/scripts/check.py <project>/dist         # same, rest, motion, speed, load, touch; --only runs a part
 python3 <skill>/world/scripts/capture.py video <project>      # 1920x1080, 60 fps, also the plan B for the stage
 ```
 
-Run `check.py` parts in parallel (`--only motion`, `--only load`): each opens its own browser. After publishing run it again with the live address. An intended hit goes to `--allow 41.5`.
+Run `check.py` parts in parallel (`--only motion`, `--only load`): each opens its own browser. `speed` runs alone, or the others spoil its numbers. With one stop, `rest` and `motion` have nothing to compare and say `skip`: that is not a pass. After publishing run it again with the live address. An intended hit goes to `--allow 41.5`.
 
 Then the whole video goes to a model that understands video, see [qa.md](qa.md). For the stage, give the speaker three things: the link, the video file, and the folder `dist/` with a one-line local server in case the network dies. If the talk goes through a video call, rehearse in that very program: screen sharing cuts the frame rate and blurs fine detail, and no script here can measure it.
 

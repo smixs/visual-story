@@ -1,5 +1,7 @@
 # Hybrid Media Pipeline (Raster + Vector + Procedural + Raster Loops)
 
+> In a [world flight](world.md) finished pictures go to `img/`, not to `assets/`, and sources to `raw/`.
+
 Pure vector graphics often feel sterile; pure raster slides turn text muddy and static. The highest-craft visual stories combine **bespoke raster art** (cutout actors, parallax plates, illustrated posters, subtle animated loops) with **razor-sharp HTML/SVG typography, arrows, metrics, and procedural GSAP/CSS motion**.
 
 ---

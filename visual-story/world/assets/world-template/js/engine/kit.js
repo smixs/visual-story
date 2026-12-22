@@ -13,12 +13,14 @@ export const AIR = {
   uTime: { value: 0 }, uHaze: { value: hex('#DADADA') }, uHazeFrom: { value: 18 }, uHazeK: { value: .012 },
   uLight: { value: vec(-.45, .75, .55).normalize() },
 };
-const AIR_GLSL = `
+/** The same haze for your own shaders: put AIR into uniforms, AIR_GLSL on top of the fragment shader, call air(colour, worldPosition) */
+export const AIR_GLSL = `
   uniform float uTime, uHazeFrom, uHazeK; uniform vec3 uHaze, uLight;
   vec3 air(vec3 c, vec3 w) { float d = max(0., distance(cameraPosition, w) - uHazeFrom); return mix(c, uHaze, (1. - exp(-d * uHazeK)) * .94); }`;
 
 // ---------- cards ----------
-function cardMaterial(map, o = {}) {
+/** For your own planes. map must have premultiplied alpha, as everything from tex() and canvasTexture() does */
+export function cardMaterial(map, o = {}) {
   return new THREE.ShaderMaterial({
     transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: !o.front, side: THREE.DoubleSide,
     uniforms: { ...AIR, map: { value: map }, uO: { value: 1 }, uTint: { value: hex(o.tint || '#fff') }, uTintK: { value: o.tintK || 0 }, uNear: { value: o.near || 0 },
@@ -34,37 +36,48 @@ function cardMaterial(map, o = {}) {
 }
 export const uni = (m) => m.material.uniforms;
 /**
- * A cut-out picture standing in the world. at: position. ax, ay: which point of the picture stands there (default: middle of the bottom edge).
+ * A cut-out picture standing in the world. name: a file from img/ or a canvasTexture(). at: position. ax, ay: which point of the picture stands there (default: middle of the bottom edge).
  * near: fades out when the camera comes closer than this, so a cloud never slams into the lens. foot: soft lower edge. sway: wind.
  */
 export function card(name, width, o = {}) {
-  const h = width / aspect(name), g = new THREE.PlaneGeometry(width, h, 1, o.sway ? 8 : 1);
+  const map = name.isTexture ? name : tex(name), h = width / (name.isTexture ? map.image.width / map.image.height : aspect(name)), g = new THREE.PlaneGeometry(width, h, 1, o.sway ? 8 : 1);
   g.translate(width * (.5 - (o.ax ?? .5)), h * (.5 - (o.ay ?? 0)), 0);
-  const m = new THREE.Mesh(g, cardMaterial(tex(name), o));
+  const m = new THREE.Mesh(g, cardMaterial(map, o));
   m.userData.h = h; if (o.at) m.position.set(...o.at); if (o.flip) m.scale.x = -1; m.renderOrder = o.order || 0;
   return m;
 }
 
 // ---------- solid shapes ----------
-/** Any three.js geometry with soft light and the same haze. Use an InstancedMesh with .material for crowds */
-export function solid(geometry, color, o = {}) {
-  return new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    side: o.side ?? THREE.FrontSide,
-    uniforms: { ...AIR, uC: { value: hex(color) }, uShade: { value: hex(o.shade || '#8C8C94') }, uFlat: { value: o.flat ? 1 : 0 }, uGloss: { value: o.gloss || 0 } },
-    vertexShader: `varying vec3 vN, vW; void main() { vec4 p = vec4(position, 1.); vec3 n = normal;
+/** Any three.js geometry with soft light and the same haze. map: a seamless picture of the material from img/, scale: how many world units it covers */
+export const solid = (geometry, color, o = {}) => new THREE.Mesh(geometry, solidMaterial(color, o));
+/** The same material alone, for an InstancedMesh with a crowd */
+export function solidMaterial(color, o = {}) {
+  const map = o.map ? (o.map.isTexture ? o.map : tex(o.map)) : null;
+  if (map) map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;      // mirrored tiles have no seams even when the picture is not perfect
+  return new THREE.ShaderMaterial({
+    side: o.side ?? THREE.FrontSide, defines: map ? { MAP: 1 } : {},
+    uniforms: { ...AIR, map: { value: map }, uScale: { value: o.scale || 4 }, uC: { value: hex(color) }, uShade: { value: hex(o.shade || '#8C8C94') }, uFlat: { value: o.flat ? 1 : 0 }, uGloss: { value: o.gloss || 0 } },
+    vertexShader: `varying vec3 vN, vW, vP, vM; void main() { vec4 p = vec4(position, 1.); vec3 n = normal; vP = position; vM = normal;
       #ifdef USE_INSTANCING
         p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
       #endif
       vec4 w = modelMatrix * p; vW = w.xyz; vN = mat3(modelMatrix) * n; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: AIR_GLSL + `varying vec3 vN, vW; uniform vec3 uC, uShade; uniform float uFlat, uGloss;
+    fragmentShader: AIR_GLSL + `varying vec3 vN, vW, vP, vM; uniform vec3 uC, uShade; uniform float uFlat, uGloss, uScale; uniform sampler2D map;
       void main() { vec3 n = normalize(uFlat > .5 ? cross(dFdx(vW), dFdy(vW)) : vN); if (uFlat < .5 && !gl_FrontFacing) n = -n;
-        vec3 c = uC * mix(uShade, vec3(1.), smoothstep(-.55, .8, dot(n, uLight)));
+        vec3 c = uC;
+        #ifdef MAP                                    // three projections: the material does not stretch on steep sides and needs no unwrapping
+          vec3 k = pow(abs(normalize(vM)), vec3(3.)); k /= k.x + k.y + k.z; vec3 q = vP / uScale;
+          c *= texture2D(map, q.zy).rgb * k.x + texture2D(map, q.xz).rgb * k.y + texture2D(map, q.xy).rgb * k.z;
+        #endif
+        c *= mix(uShade, vec3(1.), smoothstep(-.55, .8, dot(n, uLight)));
         c += uGloss * pow(max(0., dot(n, normalize(uLight + normalize(cameraPosition - vW)))), 40.);
         gl_FragColor = vec4(air(c, vW), 1.); }`,
-  }));
+  });
 }
 
 // ---------- sky and ground ----------
+// Drawing order (renderOrder): sky -1000, ground -900, contact shadows -800, cards 0 from far to near, words 900 on top of everything.
+// Solid shapes are always drawn before cards.
 export class Sky {
   constructor() {
     this.u = { uTop: { value: hex('#CFCFD2') }, uLow: { value: AIR.uHaze.value }, uSun: { value: vec(0, .12, -1).normalize() }, uSunR: { value: .1 }, uSunC: { value: hex('#F4F4F4') } };
@@ -108,6 +121,7 @@ const PX = 200;                                       // letters are drawn at 20
 /**
  * Words standing in the world, always on top of the scenery. lines: ['Two', 'lines'] or a string.
  * size: letter size in world units. weight, color, align: 'left' | 'center' | 'right'. accent: { word: '#hex' }.
+ * facing: [eye, look] of the stop: turns the block to a camera that looks up or sideways, otherwise long lines lean.
  * Replace `reveal` with a move that belongs to your world: words that pour, unfold, are carried in.
  */
 export class Words {
@@ -129,6 +143,7 @@ export class Words {
     });
     this.reveal = o.reveal || ((m, came, gone) => { m.position.y = m.userData.y - (1 - came) * size * .35 + gone * size * .2; uni(m).uO.value = clamp(came * 1.6) * (1 - gone); });
     if (o.at) this.g.position.set(...o.at);
+    if (o.facing) { const eye = new THREE.Object3D(); eye.position.set(...o.facing[0]); eye.lookAt(...o.facing[1]); this.g.quaternion.copy(eye.quaternion).multiply(new THREE.Quaternion(0, 1, 0, 0)); }
     this.g.visible = false;
   }
   /** from: the first word appears. until: everything leaves */

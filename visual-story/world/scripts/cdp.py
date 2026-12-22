@@ -96,7 +96,8 @@ class Tab:
             if self.ev(until):
                 return time.time() - t0
             time.sleep(.05)
-        raise RuntimeError(f"the show did not open in {limit:.0f} s. Console: {self.log or 'empty'}")
+        said = self.ev("document.body ? document.body.innerText.trim().slice(0, 200) : ''")
+        raise RuntimeError(f"the show did not open in {limit:.0f} s. Console: {self.log or 'empty'}. The page says: {said or 'nothing'}")
 
 
 def serve(folder: str | Path, handler: type | None = None) -> str:

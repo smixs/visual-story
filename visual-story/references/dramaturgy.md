@@ -94,6 +94,7 @@ Before writing CSS, declare a unique coordinate across all six axes. If your cho
 
 - **Step:** Ask for the story before proposing one: what the speaker believes, whom they argue with, what happened to them. Offer two or three different theses and argue for one. Then collect their exact phrases and build the titles from those.
 - **Key point:** Keep the wording as given, even when a smoother one comes to mind. Shorten by cutting, not by rewriting. Name things the way the audience does: a shop sign says what a buyer would say, not what a strategist would.
+- **The owner's title wins over the claim-headline rule** of section 3, even when it names a topic. Put the claim into the line under it.
 - **Check for inflated claims:** a "law" that is only this week's news, a "revolution" that is a new feature. The audience forgives a modest word and remembers a false one.
 - **Why:** a talk works when it sounds like the person on stage. Smooth generic phrasing is the first thing that gives the machine away.
 

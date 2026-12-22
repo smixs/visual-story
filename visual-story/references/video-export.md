@@ -16,7 +16,7 @@ A [world flight](world.md) has its own recorder: `python3 world/scripts/capture.
 Capture 4–6 representative keyframes first and review them visually before running a full render.
 
 ```bash
-S=export-$$; OUT=.scratch/frames; mkdir -p "$OUT"
+S=export-$$; OUT="$PWD/.scratch/frames"; mkdir -p "$OUT"   # a full path, or agent-browser takes ".scratch" for a CSS selector
 agent-browser --session "$S" set viewport 1920 1080
 agent-browser --session "$S" open "http://127.0.0.1:<port>/index.html?render=1"
 agent-browser --session "$S" wait 3000   # or poll window.__FILM.ready via eval

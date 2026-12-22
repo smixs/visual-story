@@ -208,7 +208,11 @@ def check_alpha(path: Path, w: int, h: int, has_alpha: bool, pixels: list[tuple[
             return False, f"Fake checkerboard background detected (only {ratio*100:.1f}% transparent border pixels)"
         return False, f"Opaque solid/matte border detected (only {ratio*100:.1f}% transparent border pixels; expected >= 25%)"
 
-    return True, f"true RGBA alpha OK ({ratio*100:.1f}% transparent border)"
+    note = ""
+    body = [p[3] for p in pixels if p[3] >= 200]
+    if body and sum(1 for v in body if v < 255) / len(body) > 0.5:
+        note = "; WARN: the body is see-through (alpha 200-254), stretch it to 255 or dark backgrounds will shine through"
+    return True, f"true RGBA alpha OK ({ratio*100:.1f}% transparent border){note}"
 
 
 def convert_to_webp(src: Path, dst: Path) -> str:

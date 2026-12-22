@@ -26,9 +26,12 @@ def main() -> None:
         if size and im.size != size:
             sys.exit(f"{p['file']} is {im.size}, the others are {size}: layers must share one canvas")
         size = im.size
-        a = im.getchannel("A").point(lambda v: 0 if v < 16 else v)
+        # Generators leave a faint cloud around the figure and a body that is not quite solid: 245 instead of 255
+        a = im.getchannel("A")
+        top = min(a.getextrema()[1], 244)
+        a = a.point(lambda v: 0 if v < 24 else min(255, round((v - 24) * 255 / (top - 24))))
         box = a.getbbox()
-        if not box or box == (0, 0, *size) and a.getextrema()[0] > 200:
+        if not box or a.getextrema()[0] > 200:
             sys.exit(f"{p['file']} has no transparency: this is a background, not a layer")
         # Colour under the soft edge comes from the nearest painted pixels, otherwise a dark or white rim appears in motion
         spread = im.convert("RGBa").filter(ImageFilter.GaussianBlur(4)).convert("RGBA").convert("RGB")

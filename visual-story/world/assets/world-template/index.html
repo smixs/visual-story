@@ -6,7 +6,8 @@
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Manrope-700-latin.woff2">
 <style>
-:root{--paper:#DADADA;--ink:#1E1E22;--quiet:#B4B4BA}
+/* --h: height of the 16:9 frame. A shape at the share (x, y) of the first frame stands at left: calc(50% + (x - .5) * 1.7778 * var(--h)), top: calc(50% + (y - .5) * var(--h)) */
+:root{--paper:#DADADA;--ink:#1E1E22;--quiet:#B4B4BA;--h:min(100dvh,56.25vw)}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;overscroll-behavior:none;font:700 22px/1.3 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{display:block}

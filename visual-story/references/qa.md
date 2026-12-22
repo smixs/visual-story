@@ -55,7 +55,7 @@ Serve locally on a free port, capture desktop + mobile + `?print=1` frames, and 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory <site-dir> &
 SRV_PID=$!
-S="qa-$$"; OUT=".scratch/qa"; mkdir -p "$OUT"
+S="qa-$$"; OUT="$PWD/.scratch/qa"; mkdir -p "$OUT"   # a full path: agent-browser takes ".scratch/..." for a CSS selector and saves elsewhere
 B="http://127.0.0.1:8765/index.html"
 
 agent-browser --session "$S" set viewport 1600 900

@@ -34,6 +34,16 @@ export class CameraPath {
     return { fov: lerp(s.fov[0], s.fov[2], k) + s.fov[1] * bump ** 1.2, roll: s.roll * Math.sin(2 * Math.PI * k) * bump };
   }
 
+  /**
+   * From a flat sketch to the world: which point is seen at (x, y) of a 16:9 frame at the moment T, `distance` away from the lens?
+   * x, y: shares of the frame from its top left corner. place(8, .25, .4, 12) -> [x, y, z]
+   */
+  place(T, x, y, distance) {
+    const { fov } = this.at(T), h = 2 * distance * Math.tan(fov * Math.PI / 360);
+    const ahead = this.look.clone().sub(this.eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), up = right.clone().cross(ahead);
+    return this.eye.clone().addScaledVector(ahead, distance).addScaledVector(right, (x - .5) * h * 16 / 9).addScaledVector(up, (.5 - y) * h).toArray();
+  }
+
   /** breath: how far the resting camera drifts, in world units. 0 when the frame must match another one exactly */
   apply(camera, T, A, breath = .05) {
     const { fov, roll } = this.at(T);
